@@ -40,6 +40,6 @@ Verification (all three, not just "module is loaded"):
 
 ## Reproduce / revert
 
-Reproduce by installing the module as in **Setup**, booting with `gpu_unlock.targets=all`, and confirming the three verification signals. Then run the standard protocol from [methodology.md](../methodology.md) against the current configs on the [27B card](../models/rig2-3090/qwen38-27b.md) and [35B card](../models/rig2-3090/qwen36-35b-a3b.md).
+Reproduce by installing the module as in **Setup**, booting with `gpu_unlock.targets=all`, and confirming the three verification signals. Then run the standard protocol from [methodology.md](../methodology.md) against the current configs on the [27B card](../models/rig2-3090/qwen38-27b.md).
 
 Revert by removing `gpu_unlock.targets=all` from `/etc/kernel/cmdline`, regenerating the boot entry and initramfs, and rebooting. The module becomes inert without the parameter; the DKMS package can stay installed. Re-measure after reverting before comparing against the current rows.
