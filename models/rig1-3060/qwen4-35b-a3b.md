@@ -22,7 +22,7 @@ Updated: 2026-12-05 · [methodology](../../methodology.md)
                "--native", "<models>/qwen4-35b-a3b/trunk40.gguf",
                "--native-dense-gguf", "<models>/qwen4-35b-a3b/trunk40.gguf",
                "--ple-gguf", "<models>/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
-               "--expert-profile", "<models>/qwen4-35b-a3b/expert-profile-40x256.bin",
+               "--expert-profile", "<data>/models/qwen4-35b-a3b/expert-profile-40x256.bin",
                "--expert-cache", "auto", "--prefill", "4096", "--vram-reserve-mib", "512",
                "--kv", "int8", "--spec", "2",
                "--max-context", "262144", "--kv-resident", "16384", "--vision"],
@@ -33,7 +33,7 @@ Updated: 2026-12-05 · [methodology](../../methodology.md)
       "effort": "high",
       "thinking": "on",
       "drafting": "off",
-      "qwen4_mtp": "<mtp>/mtp-rt",
+      "qwen4_mtp": "<mtp>/rt-qwen4",
       "qwen4_mtp_mode": "on",
       "qwen4_mtp_spec": 3,
       "vision": {"exe": "<engine>/strata-vision",
@@ -46,7 +46,7 @@ Updated: 2026-12-05 · [methodology](../../methodology.md)
       "env": {"CUDA_DEVICE_ORDER": "PCI_BUS_ID", "STRATA_NO_ARENA_THP": "1"}
     }
 
-Entry env: `STRATA_KEEP_EMPTY_TURNS=1`. `<engine>` is the shape engine's `current` dir (`components/shapes/q4_lite/engine/current`), `<mtp>`, `<pack>` and `<models>` as in the other Strata pages. `qwen4_mtp` / `qwen4_mtp_mode` / `qwen4_mtp_spec` are the Qwen4 sidecar keys the serve layer turns into `--mtp` + `--spec`; `drafting` stays `off` because the MTP path is driven by them. `effort` is the request-side default (`xhigh`/`high`/`low`/`off` per request).
+Entry env: `STRATA_KEEP_EMPTY_TURNS=1`. `<engine>` is the shape engine's `current` dir (`components/shapes/q4_lite/engine/current`), `<mtp>`, `<pack>` and `<models>` as in the other Strata pages, and `<data>` is the engine's data folder (the one holding `packs/` and `mtp/`; Qwen4's expert profile lives in its `models/<tag>/`). `qwen4_mtp` / `qwen4_mtp_mode` / `qwen4_mtp_spec` are the Qwen4 sidecar keys the serve layer turns into `--mtp` + `--spec`; `drafting` stays `off` because the MTP path is driven by them. `effort` is the request-side default (`xhigh`/`high`/`low`/`off` per request).
 
 Build the pack from the shard-1 trunk split (`qwen4_split_gguf.py` -> `iq_pack.py --compat-bf16`, run with the bundled interpreter); shard 2 is the PLE table and is shared across quants; MTP comes from the Qwen4 MTP checkpoint.
 
