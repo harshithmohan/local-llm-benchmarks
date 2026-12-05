@@ -64,3 +64,17 @@ Measured on the served Flash-Next IQ3_XXS server with a real truncated opencode 
 `STRATA_KEEP_EMPTY_TURNS=1` restores the old rendering and confirms the mechanism: the same requests then carry 16,473 tokens for `content: ""` and for `content: " "` (from 80), 16,474 for a non-empty content (unchanged), and 89 (from 80) for an empty turn with no reasoning - the whole turn was being removed, not just its reasoning.
 
 Effect: an agentic client (opencode, Claude Code) that resumes a session after its turn was truncated by the output cap loses that turn on a Strata server. Fix: also require `not m.get("reasoning_content")` before dropping the turn. Workaround: set `STRATA_KEEP_EMPTY_TURNS=1` in the server's environment.
+
+## 8. Qwen4 pack build: a half-finished pack looks like an AVX-512 pack
+
+Applies: **Strata** `tools/iq_pack.py` on the Qwen4 GGUF path (app 0.2.27 / shape engine `strata-q4-lite` 0.1.74).
+
+`iq_pack.py` runs the tokenizer step as a subprocess of `sys.executable`. Invoked with the container's system `/usr/bin/python3` - which has no `regex` - that child dies with
+
+    subprocess.CalledProcessError: Command '['/usr/bin/python3', '.../tools/strata_tokenizer.py', ...]' returned non-zero exit status 1
+
+and the parent exits after writing `dense.bin` + `index.txt` but **before** `native_experts.txt` and `tokenizer/`. The failure is easy to miss (the first error scrolls past) and the next load reports the wrong cause:
+
+    The pack in --pack is the AVX-512 Q2_0 pack (its folder has no native_experts.txt): its CPU kernel needs AVX512-VNNI and AVX512-VBMI
+
+which reads as an unsupported CPU, not a broken pack. Run `iq_pack.py` with the bundled `terminal/python/bin/python3` (its venv has `regex`), and treat "`native_experts.txt` present + `tokenizer/` written" as the completion test - on Qwen4-35B-A3B that is 901 tensors / 252 native / a 0.75 GiB arena for UD-Q4_K_XL.
