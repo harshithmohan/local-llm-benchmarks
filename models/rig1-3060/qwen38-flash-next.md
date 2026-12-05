@@ -2,7 +2,7 @@
 
 Updated: 2026-12-05 · [methodology](../../methodology.md)
 
-Two pack-engine builds are recommended: Strata 0.2.27 (engine 0.1.73) with DFlash2 and Speedy 0.5.5 with a tuned MTP drafter. A 4-bit UD-IQ4_XS variant is measured as a slower alternative.
+Two pack-engine builds are recommended: Strata 0.2.27 (engine 0.1.73) with DFlash2 and Speedy 0.6.7 with a tuned MTP drafter. A 4-bit UD-IQ4_XS variant is measured as a slower alternative.
 
 `GSQ-RCO` quant `IQ3_XXS` (the served quant: a 75.8 GB 2-shard build of these weights) (`qwen4exp`, native ctx 262144, 512 experts, a separate MTP head from the ggml-org repo - the GSQ-RCO release ships none). 177B total = 125B compute + 51B n-gram embedding table + 4B MTP; 48 layers = 12 x (3 x Gated DeltaNet -> MoE + 1 x Qwen Sparse Attention -> MoE), 10 routed + 1 shared expert per token. Model card: [ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF) (`GSQ-RCO` quants); MTP head: [ggml-org/Qwen3.8-Flash-Next-GGUF](https://huggingface.co/ggml-org/Qwen3.8-Flash-Next-GGUF).
 
@@ -11,8 +11,8 @@ Two pack-engine builds are recommended: Strata 0.2.27 (engine 0.1.73) with DFlas
 | Config | ctx | engine | drafter | prefill t/s | decode t/s | VRAM | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GSQ-RCO IQ3_XXS | 204800 | Strata | DFlash2 | 1347 | **64.0** | 10984 MiB | `--kv int8`, CPU vision encoder |
-| GSQ-RCO IQ3_XXS | 262144 | Speedy | MTP | 1244 | **66.7** | 11221 MiB | `--kv int8`, CPU vision encoder |
-| UD-IQ4_XS | 262144 | Speedy | MTP | 1025 | **50.4** | 11341 MiB | `--kv int8`, CPU vision encoder |
+| GSQ-RCO IQ3_XXS | 262144 | Speedy | MTP | 1236 | **60.6** | 11215 MiB | `--kv int8`, CPU vision encoder |
+| UD-IQ4_XS | 262144 | Speedy | MTP | 1024 | **49.2** | 11337 MiB | `--kv int8`, CPU vision encoder |
 
 ## Configs
 
@@ -122,8 +122,8 @@ Real-task timing test of a long-context code-refactor task ([test-prompts.md](..
 | Config | ctx | engine | drafter | prompt | prefill t/s | decode t/s | VRAM |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GSQ-RCO IQ3_XXS | 204800 | Strata | DFlash2 | ~60K | 1300 | **60.0** | 10984 MiB |
-| GSQ-RCO IQ3_XXS | 262144 | Speedy | MTP | ~60K | 1288 | **67.1** | 11221 MiB |
-| UD-IQ4_XS | 262144 | Speedy | MTP | ~60K | 1130 | **52.8** | 11341 MiB |
+| GSQ-RCO IQ3_XXS | 262144 | Speedy | MTP | ~60K | 1288 | **69.3** | 11215 MiB |
+| UD-IQ4_XS | 262144 | Speedy | MTP | ~60K | 1128 | **47.9** | 11337 MiB |
 | GSQ-RCO IQ3_XXS | 204800 | Strata | DFlash2 | ~120K | 1235 | **60.6** | 10984 MiB |
-| GSQ-RCO IQ3_XXS | 262144 | Speedy | MTP | ~120K | 1253 | **60.9** | 11221 MiB |
-| UD-IQ4_XS | 262144 | Speedy | MTP | ~120K | 1122 | **51.3** | 11341 MiB |
+| GSQ-RCO IQ3_XXS | 262144 | Speedy | MTP | ~120K | 1251 | **60.8** | 11215 MiB |
+| UD-IQ4_XS | 262144 | Speedy | MTP | ~120K | 1121 | **50.9** | 11337 MiB |

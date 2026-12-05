@@ -1,6 +1,6 @@
 # Speedy
 
-Measured, tuned fork of [Strata](strata.md) by [DevDock-AI/Speedy](https://github.com/DevDock-AI/Speedy), MIT. Installed: Speedy **0.5.5**, engine build **0.1.53**, tag commit `1f172963`; prebuilt sm_86 CUDA release. The release archive contains the engine binary only; the OpenAI/Anthropic API layer comes from the source tree's `serve/` and `strata_control/` Python packages and runs on the Strata terminal's bundled CPython. Same pack format, tokenizer and API surface as Strata; it uses a pack per quant, the base model's MTP head and the `strata-vision` reader.
+Measured, tuned fork of [Strata](strata.md) by [DevDock-AI/Speedy](https://github.com/DevDock-AI/Speedy), MIT. Installed: Speedy **0.6.7**, engine build **0.1.53**, tag commit `b4e87ec`; prebuilt sm_86 CUDA release. The release archive contains the engine binary (plus an optional Inkling engine not used here) only; the OpenAI/Anthropic API layer comes from the source tree's `serve/` and `strata_control/` Python packages and runs on the Strata terminal's bundled CPython. Same pack format, tokenizer and API surface as Strata; it uses a pack per quant, the base model's MTP head and the `strata-vision` reader.
 
 ## What changes against Strata
 
@@ -16,12 +16,13 @@ Measured, tuned fork of [Strata](strata.md) by [DevDock-AI/Speedy](https://githu
 - **Tool-name constraining** is on by default and lets the model write the name, masking only when no declared name can follow; the startup INFO line reports `tool_name_constraint=%d` (`tnc_format = o.batch>0 ? 0 : 2`). The loop breaker and the "says X does Y" intent guard are on by default.
 - **Suffix n-gram 8** (`STRATA_SUFFIX_NGRAM8`) is on by default: a second 2^19-slot table, +16 MiB host RAM. `STRATA_SUFFIX_NGRAM8=0` disables it.
 - **Tuned MTP drafter.** The base and UD-IQ4_XS configs use the coding-tuned `dense.bin` in `mtp/rt-tuned` with the English draft vocabulary; Swift keeps the stock `mtp/rt`. `STRATA_MTP_DRAFTER=stock` pins the stock head.
+- **Serve behavior.** Config `env` keys reach the serve layer (each production config carries 15 `STRATA_*` keys). `tool_choice:"none"` keeps tool definitions in the prompt by default for prompt-cache reuse (`STRATA_TOOL_CHOICE_NONE_KEEP_TOOLS=0` reverts), and the startup log says so; a tool call followed by stray closers is still read; a malformed call never vanishes. The opt-ins `STRATA_TOOLCALL_LOST_RETRY`, `STRATA_REUSE_SENT_THINKING` and `STRATA_TOOLS_WRAPPED` are off. Only the Qwen3.8-Flash-Next engine is deployed; the release's optional Inkling and Qwen4 engines are not used.
 
 ## Serving checks
 
 - Cold-load and `/v1/chat/completions` work on all three entries; `--prompt-cache 0` benchmark runs use `cache_n` 0, `predicted_n` 512 and record the second pass.
 - The 200K UD run reaches 200636 prompt tokens.
-- Serve suite: 1757 tests, one failure + one error, both known non-product (`test_git_update_and_rollback` needs `git`; `IncrementalPrompts.test_turns` at `serve/test_server.py:2071`). llama-swap E2E passes on all three entries, including tool calls and a vision request on the base entry.
+- Serve suite: 1967 tests, 57 skipped, one known non-product error (`test_git_update_and_rollback`; the container has no `git`). `IncrementalPrompts.test_turns` passes. llama-swap E2E passes on all three entries: smoke, forced tool call, prompt-cache hit (`cache_n` 1469 on the second pass), and a real image with a non-empty answer; `/health` reports the running release.
 
 ## Measurement
 
