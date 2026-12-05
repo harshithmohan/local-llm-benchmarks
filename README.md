@@ -69,7 +69,7 @@ Headline tables list only usable configs (full context, no rejected/OOM setups);
 | Swift-1.5-Qwen3.8-27B | Swift-1.5-INT4-fast | vLLM | 167936 | 1741 | **115.1** |
 | Swift-1.5-Qwen3.8-27B | Swift-1.5-INT4-fast | vLLM | 262144 | 1703 | **90.8** |
 | Cyber-Tiel-Coder-35B-A3B | UD-Q4_K_XL | moe-cache fork | 262144 | 3555 | **151.6** |
-| Qwen4-35B-A3B | UD-Q4_K_XL + MTP | Strata | 262144 | 4207 | **210.5** |
+| Qwen4-35B-A3B | UD-Q4_K_XL + MTP | Strata | 524288 | 4200 | **195.9** |
 
 All rows here are measured on the 10k opencode session prompt ([test-prompts.md](test-prompts.md)) on the current engine pins (rig pages). The Strata Qwen4 row uses the engine's auto expert cache (~23.4 GiB process, ~1.0 GiB free), outside the 22 GB llama.cpp/vLLM cap; its 250 W served-entry numbers are not recorded.
 

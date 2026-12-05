@@ -10,11 +10,11 @@ Updated: 2026-12-06 · [methodology](../../methodology.md)
 
 | Config | ctx | engine | drafter | prefill t/s | decode t/s | VRAM | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UD-Q4_K_XL | 262144 | Strata | MTP | 4207 | **210.5** | 23428 MiB | `--kv int8`, `--kv-resident 16384`, `--prefill 4096`, CPU vision encoder |
+| UD-Q4_K_XL | 524288 | Strata | MTP | 4200 | **195.9** | 23422 MiB | `--kv int8`, `--kv-resident 16384`, `--prefill 4096`, CPU vision encoder |
 
 ## Configs
 
-### UD-Q4_K_XL - Strata `q4_lite` shape engine, 262144
+### UD-Q4_K_XL - Strata `q4_lite` shape engine, 524288
 
     {
       "exe": "<engine>/strata",
@@ -25,7 +25,7 @@ Updated: 2026-12-06 · [methodology](../../methodology.md)
                "--expert-profile", "<data>/models/expert-profile-40x256.bin",
                "--expert-cache", "auto", "--prefill", "4096", "--vram-reserve-mib", "512",
                "--kv", "int8", "--spec", "2",
-               "--max-context", "262144", "--kv-resident", "16384", "--vision"],
+               "--max-context", "524288", "--kv-resident", "16384", "--vision"],
       "cwd": "<engine>",
       "lib_dirs": ["<engine>"],
       "tokenizer": "<data>/packs/qwen4-35b-a3b-ud-q4_k_xl/tokenizer",
@@ -53,13 +53,13 @@ The pack is built from the shard-1 trunk split (`trunk40.gguf`); shard 2 is the 
 
 ## Notes
 
-- The auto expert cache holds 9151 experts / 17.80 GiB and measured 98.0-99.8% hit over the 10k/60k/120k passes.
-- Native context is 1,048,576; this deploy serves 262144 with 16384 KV tokens resident, the rest streamed.
+- The auto expert cache holds 8951 experts / 17.41 GiB and measured 98.7-99.8% hit over the 10k/60k/120k passes.
+- Native context is 1,048,576; this deploy serves 524288 with 16384 KV tokens resident, the rest streamed.
 - Vision is on: the `vision` block points at the shape tree's `strata-vision` and `mmproj-Qwen4-35B-A3B-BF16.gguf`, encoder on the CPU (`gpu: false`, 8 threads, 4096-token cap / 1024-token floor). The text native is `trunk40.gguf`; shard 1 is retained for the vision block.
 
 ## Long-context refactor benchmark
 
 | Config | ctx | engine | drafter | prompt | prefill t/s | decode t/s | VRAM |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UD-Q4_K_XL | 262144 | Strata | MTP | ~60K | 4063 | **208.3** | 23428 MiB |
-| UD-Q4_K_XL | 262144 | Strata | MTP | ~120K | 3979 | **204.5** | 23428 MiB |
+| UD-Q4_K_XL | 524288 | Strata | MTP | ~60K | 4146 | **216.7** | 23422 MiB |
+| UD-Q4_K_XL | 524288 | Strata | MTP | ~120K | 3939 | **207.6** | 23422 MiB |
