@@ -2,39 +2,39 @@
 
 Updated: 2026-12-05 · [methodology](../../methodology.md)
 
-Strata 0.2.27 (engine 0.1.73) with DFlash2 is the recommended build for the served GSQ-RCO IQ3_XXS; Speedy 0.6.7 with a tuned MTP drafter serves the 4-bit UD-IQ4_XS variant, measured as a slower alternative. The IQ3_XXS Speedy entry was archived on 2026-12-05.
+Strata 0.2.27 (engine 0.1.73) with a tuned MTP drafter is the recommended build for the served UD-IQ4_XS; Speedy 0.6.7 with the same tuned MTP drafter serves the same 4-bit UD-IQ4_XS weights, measured as a slower alternative.
 
-`GSQ-RCO` quant `IQ3_XXS` (the served quant: a 75.8 GB 2-shard build of these weights) (`qwen4exp`, native ctx 262144, 512 experts, a separate MTP head from the ggml-org repo - the GSQ-RCO release ships none). 177B total = 125B compute + 51B n-gram embedding table + 4B MTP; 48 layers = 12 x (3 x Gated DeltaNet -> MoE + 1 x Qwen Sparse Attention -> MoE), 10 routed + 1 shared expert per token. Model card: [ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF) (`GSQ-RCO` quants); MTP head: [ggml-org/Qwen3.8-Flash-Next-GGUF](https://huggingface.co/ggml-org/Qwen3.8-Flash-Next-GGUF).
+`Qwen3.8-Flash-Next` (`qwen4exp`, native ctx 262144, 512 experts, 177B total = 125B compute + 51B n-gram embedding table + 4B MTP; 48 layers = 12 x (3 x Gated DeltaNet -> MoE + 1 x Qwen Sparse Attention -> MoE), 10 routed + 1 shared expert per token). The served `UD-IQ4_XS` quant is the 4-shard `main` build; the tuned MTP head is the `rt-tuned` drafter.
 
 ## Recommended configs
 
 | Config | ctx | engine | drafter | prefill t/s | decode t/s | VRAM | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GSQ-RCO IQ3_XXS | 262144 | Strata | DFlash2 | 1331 | **66.1** | 10998 MiB | `--kv int8`, CPU vision encoder; serve adds `--kv-resident 20480` |
-| UD-IQ4_XS | 262144 | Speedy | MTP | 1024 | **49.2** | 11337 MiB | `--kv int8`, CPU vision encoder |
+| UD-IQ4_XS | 262144 | Strata | MTP | 1328 | **59.2** | 11088 MiB | `--kv int8`, tuned `rt-tuned` drafter, CPU vision encoder; serve adds `--kv-resident 20480` |
+| UD-IQ4_XS | 262144 | Speedy | MTP | 1024 | **49.2** | 11337 MiB | `--kv int8`, tuned `rt-tuned` drafter, CPU vision encoder |
 
 ## Configs
 
-### GSQ-RCO IQ3_XXS + DFlash2 - Strata pack engine, 262144
+### UD-IQ4_XS - Strata pack engine, 262144
 
     {
       "exe": "<engine>/strata",
-      "args": ["--pack", "<pack>/iq3_xxs",
-               "--native", "<models>/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
-               "--ple-gguf", "<models>/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf",
+      "args": ["--pack", "<pack>/unsloth-ud-iq4_xs",
+               "--native", "<models>/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf",
                "--expert-profile", "<engine>/data/expert-profile.bin", "--expert-cache", "auto",
                "--prefill", "6144", "--spec", "4", "--spec-min-p", "0.5",
-               "--draft", "dflash2", "--draft-model", "<dflash2>/qwen38-dflash2-q4s.pack",
-               "--draft-fallback", "none", "--mtp-draft-vocab", "<engine>/data/draft_vocab_en.bin",
-               "--max-context", "262144", "--kv", "int8", "--vision", "--prompt-cache-every", "5632"],
+               "--mtp", "<mtp>/rt-tuned",
+               "--mtp-draft-vocab", "<engine>/data/draft_vocab_en.bin",
+               "--max-context", "262144", "--kv", "int8",
+               "--prompt-cache-every", "5632", "--vision"],
       "cwd": "<engine>",
-      "tokenizer": "<pack>/iq3_xxs/tokenizer",
-      "model_name": "qwen3.8-flash-next-iq3xxs",
-      "drafting": "dflash2",
-      "user_args": ["--spec", "4", "--draft-conf", "0.5"],
+      "tokenizer": "<pack>/unsloth-ud-iq4_xs/tokenizer",
+      "model_name": "qwen3.8-flash-next-ud-iq4_xs",
+      "drafting": "mtp",
+      "answer_room": false,
       "vision": {"exe": "<engine>/strata-vision",
                  "mmproj": "<models>/mmproj-Qwen3.8-Flash-Next-BF16.gguf",
-                 "model": "<models>/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+                 "model": "<models>/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf",
                  "gpu": false, "max_tokens": 4096, "min_tokens": 1024, "threads": 8},
       "sampling": {"temperature": 1.0, "top_p": 0.95, "top_k": 20,
                    "min_p": 0.0, "presence_penalty": 0.0, "repetition_penalty": 1.0}
@@ -85,15 +85,7 @@ Real-task timing test of a long-context code-refactor task ([test-prompts.md](..
 
 | Config | ctx | engine | drafter | prompt | prefill t/s | decode t/s | VRAM |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GSQ-RCO IQ3_XXS | 262144 | Strata | DFlash2 | ~60K | 1294 | **62.7** | 10982 MiB |
+| UD-IQ4_XS | 262144 | Strata | MTP | ~60K | 1291 | **53.3** | 11088 MiB |
 | UD-IQ4_XS | 262144 | Speedy | MTP | ~60K | 1128 | **47.9** | 11337 MiB |
-| GSQ-RCO IQ3_XXS | 262144 | Strata | DFlash2 | ~120K | 1237 | **57.2** | 10982 MiB |
+| UD-IQ4_XS | 262144 | Strata | MTP | ~120K | 1233 | **53.9** | 11088 MiB |
 | UD-IQ4_XS | 262144 | Speedy | MTP | ~120K | 1121 | **50.9** | 11337 MiB |
-
-## Archived configs
-
-| Config | ctx | engine | drafter | prefill t/s | decode t/s | VRAM | Archived |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| GSQ-RCO IQ3_XXS | 262144 | Speedy | MTP | 1236 | 60.6 | 11215 MiB | 2026-12-05 — superseded by Strata DFlash2 at the same context (1331 / 66.1); config in git history |
-
-The rig keeps the retired Speedy config as `speedy-iq3_xxs.json.archived-20261205` for rollback; its llama-swap entry and gateway alias are removed.
