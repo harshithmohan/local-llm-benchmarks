@@ -12,17 +12,17 @@ Measured, tuned fork of [Strata](strata.md) by [DevDock-AI/Speedy](https://githu
 
 ## Installed behavior
 
-- **Reasoning effort.** The served configs default to `reasoning_effort:"high"` (the Qwen template's **xhigh** level) with `reasoning_budget_tokens:0` (no cap). The serve layer has a server-side effort floor, default `low`: a config-level `reasoning_effort:"none"` is raised to `low` for tool-bearing requests. All three configs pin `"reasoning_effort_floor": "off"`; an explicit client `none`/`enable_thinking:false` is respected. `serve/test_effort_floor.py` covers the client-off case.
+- **Reasoning effort.** The served configs default to `reasoning_effort:"high"` (the Qwen template's **xhigh** level) with `reasoning_budget_tokens:0` (no cap). The serve layer has a server-side effort floor, default `low`: a config-level `reasoning_effort:"none"` is raised to `low` for tool-bearing requests. All production configs (including the archived base) pin `"reasoning_effort_floor": "off"`; an explicit client `none`/`enable_thinking:false` is respected. `serve/test_effort_floor.py` covers the client-off case.
 - **Tool-name constraining** is on by default and lets the model write the name, masking only when no declared name can follow; the startup INFO line reports `tool_name_constraint=%d` (`tnc_format = o.batch>0 ? 0 : 2`). The loop breaker and the "says X does Y" intent guard are on by default.
 - **Suffix n-gram 8** (`STRATA_SUFFIX_NGRAM8`) is on by default: a second 2^19-slot table, +16 MiB host RAM. `STRATA_SUFFIX_NGRAM8=0` disables it.
-- **Tuned MTP drafter.** The base and UD-IQ4_XS configs use the coding-tuned `dense.bin` in `mtp/rt-tuned` with the English draft vocabulary; Swift keeps the stock `mtp/rt`. `STRATA_MTP_DRAFTER=stock` pins the stock head.
+- **Tuned MTP drafter.** The UD-IQ4_XS config (and the archived base) uses the coding-tuned `dense.bin` in `mtp/rt-tuned` with the English draft vocabulary; Swift keeps the stock `mtp/rt`. `STRATA_MTP_DRAFTER=stock` pins the stock head.
 - **Serve behavior.** Config `env` keys reach the serve layer (each production config carries 15 `STRATA_*` keys). `tool_choice:"none"` keeps tool definitions in the prompt by default for prompt-cache reuse (`STRATA_TOOL_CHOICE_NONE_KEEP_TOOLS=0` reverts), and the startup log says so; a tool call followed by stray closers is still read; a malformed call never vanishes. The opt-ins `STRATA_TOOLCALL_LOST_RETRY`, `STRATA_REUSE_SENT_THINKING` and `STRATA_TOOLS_WRAPPED` are off. Only the Qwen3.8-Flash-Next engine is deployed; the release's optional Inkling and Qwen4 engines are not used.
 
 ## Serving checks
 
-- Cold-load and `/v1/chat/completions` work on all three entries; `--prompt-cache 0` benchmark runs use `cache_n` 0, `predicted_n` 512 and record the second pass.
+- Cold-load and `/v1/chat/completions` work on both remaining entries (the base entry was archived on 2026-12-05); `--prompt-cache 0` benchmark runs use `cache_n` 0, `predicted_n` 512 and record the second pass.
 - The 200K UD run reaches 200636 prompt tokens.
-- Serve suite: 1967 tests, 57 skipped, one known non-product error (`test_git_update_and_rollback`; the container has no `git`). `IncrementalPrompts.test_turns` passes. llama-swap E2E passes on all three entries: smoke, forced tool call, prompt-cache hit (`cache_n` 1469 on the second pass), and a real image with a non-empty answer; `/health` reports the running release.
+- Serve suite: 1967 tests, 57 skipped, one known non-product error (`test_git_update_and_rollback`; the container has no `git`). `IncrementalPrompts.test_turns` passes. llama-swap E2E passes on the served entries (the base passed before it was archived): smoke, forced tool call, prompt-cache hit (`cache_n` 1469 on the second pass), and a real image with a non-empty answer; `/health` reports the running release.
 
 ## Measurement
 

@@ -2,7 +2,7 @@
 
 Updated: 2026-12-05 · [methodology](../../methodology.md)
 
-Two pack-engine builds are recommended: Strata 0.2.27 (engine 0.1.73) with DFlash2 and Speedy 0.6.7 with a tuned MTP drafter. A 4-bit UD-IQ4_XS variant is measured as a slower alternative.
+Strata 0.2.27 (engine 0.1.73) with DFlash2 is the recommended build for the served GSQ-RCO IQ3_XXS; Speedy 0.6.7 with a tuned MTP drafter serves the 4-bit UD-IQ4_XS variant, measured as a slower alternative. The IQ3_XXS Speedy entry was archived on 2026-12-05.
 
 `GSQ-RCO` quant `IQ3_XXS` (the served quant: a 75.8 GB 2-shard build of these weights) (`qwen4exp`, native ctx 262144, 512 experts, a separate MTP head from the ggml-org repo - the GSQ-RCO release ships none). 177B total = 125B compute + 51B n-gram embedding table + 4B MTP; 48 layers = 12 x (3 x Gated DeltaNet -> MoE + 1 x Qwen Sparse Attention -> MoE), 10 routed + 1 shared expert per token. Model card: [ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF) (`GSQ-RCO` quants); MTP head: [ggml-org/Qwen3.8-Flash-Next-GGUF](https://huggingface.co/ggml-org/Qwen3.8-Flash-Next-GGUF).
 
@@ -10,13 +10,12 @@ Two pack-engine builds are recommended: Strata 0.2.27 (engine 0.1.73) with DFlas
 
 | Config | ctx | engine | drafter | prefill t/s | decode t/s | VRAM | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GSQ-RCO IQ3_XXS | 204800 | Strata | DFlash2 | 1347 | **64.0** | 10984 MiB | `--kv int8`, CPU vision encoder |
-| GSQ-RCO IQ3_XXS | 262144 | Speedy | MTP | 1236 | **60.6** | 11215 MiB | `--kv int8`, CPU vision encoder |
+| GSQ-RCO IQ3_XXS | 262144 | Strata | DFlash2 | 1331 | **66.1** | 10998 MiB | `--kv int8`, CPU vision encoder; serve adds `--kv-resident 20480` |
 | UD-IQ4_XS | 262144 | Speedy | MTP | 1024 | **49.2** | 11337 MiB | `--kv int8`, CPU vision encoder |
 
 ## Configs
 
-### GSQ-RCO IQ3_XXS + DFlash2 - Strata pack engine, 204800
+### GSQ-RCO IQ3_XXS + DFlash2 - Strata pack engine, 262144
 
     {
       "exe": "<engine>/strata",
@@ -27,7 +26,7 @@ Two pack-engine builds are recommended: Strata 0.2.27 (engine 0.1.73) with DFlas
                "--prefill", "6144", "--spec", "4", "--spec-min-p", "0.5",
                "--draft", "dflash2", "--draft-model", "<dflash2>/qwen38-dflash2-q4s.pack",
                "--draft-fallback", "none", "--mtp-draft-vocab", "<engine>/data/draft_vocab_en.bin",
-               "--max-context", "204800", "--kv", "int8", "--vision", "--prompt-cache-every", "5632"],
+               "--max-context", "262144", "--kv", "int8", "--vision", "--prompt-cache-every", "5632"],
       "cwd": "<engine>",
       "tokenizer": "<pack>/iq3_xxs/tokenizer",
       "model_name": "qwen3.8-flash-next-iq3xxs",
@@ -42,41 +41,6 @@ Two pack-engine builds are recommended: Strata 0.2.27 (engine 0.1.73) with DFlas
     }
 
 Entry env: `STRATA_KEEP_EMPTY_TURNS=1`. Config JSON `env`: `STRATA_PREFILL_LEND_PCT=95`, `STRATA_EXPDEC=1`, `STRATA_QSA_SPLIT_ATTN=1`, `STRATA_ROUTE_PRIOR=1.5`, `STRATA_PF_SMALL=0`.
-
-### GSQ-RCO IQ3_XXS - Speedy pack engine, 262144
-
-    {
-      "exe": "<speedy>/build/strata",
-      "args": ["--pack", "<pack>/iq3_xxs",
-               "--native", "<models>/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
-               "--ple-gguf", "<models>/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf",
-               "--expert-profile", "<speedy>/data/expert-profile.bin", "--expert-cache", "auto",
-               "--prefill", "auto", "--spec", "4", "--spec-min-p", "0.5",
-               "--mtp", "<mtp>/rt-tuned",
-               "--max-context", "262144", "--kv", "int8",
-               "--kv-resident", "20480", "--vram-reserve-mib", "700",
-               "--conversation-cache-mib", "8192", "--adapt-async", "1",
-               "--adapt-swaps", "80", "--pool-affinity", "measure", "--vision"],
-      "cwd": "<speedy>",
-      "tokenizer": "<pack>/iq3_xxs/tokenizer",
-      "model_name": "qwen3.8-flash-next-iq3xxs",
-      "drafting": "mtp",
-      "answer_room": false,
-      "fit_max_tokens": true,
-      "repeat_stop_tokens": 0,
-      "reasoning_effort": "high",
-      "reasoning_effort_floor": "off",
-      "reasoning_budget_tokens": 0,
-      "reasoning_close_retry": false,
-      "vision": {"exe": "<speedy>/strata-vision",
-                 "mmproj": "<models>/mmproj-Qwen3.8-Flash-Next-BF16.gguf",
-                 "model": "<models>/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
-                 "gpu": false, "max_tokens": 4096, "min_tokens": 1024, "threads": 8},
-      "sampling": {"temperature": 1.0, "top_p": 0.95, "top_k": 20,
-                   "min_p": 0.0, "presence_penalty": 0.0, "repetition_penalty": 1.0}
-    }
-
-Entry env: `STRATA_KEEP_EMPTY_TURNS=1`. Config JSON `env`: `STRATA_ROUTE_TAIL_SKIP=0`, `STRATA_PREFILL_CPU_SHARE=auto`, `STRATA_PIN_BY_NEED=1`, `STRATA_EXPDEC=1`, `STRATA_EXCHANGE_ROTATE=1`, `STRATA_ATTN_DAILY=1`, `STRATA_VERIFY_DEFER_CPU=1`, `STRATA_VERIFY_DEFER_CPU_BELOW=0.1`, `STRATA_PROMPT_ATTN_IMMA=1`, `STRATA_KV_PREFETCH=1`, `STRATA_PF_GROUP_SCRATCH=1`, `STRATA_PF_HC_REGION=1`, `STRATA_HC_Q8=1`.
 
 ### UD-IQ4_XS - Speedy pack engine, 262144
 
@@ -121,9 +85,15 @@ Real-task timing test of a long-context code-refactor task ([test-prompts.md](..
 
 | Config | ctx | engine | drafter | prompt | prefill t/s | decode t/s | VRAM |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GSQ-RCO IQ3_XXS | 204800 | Strata | DFlash2 | ~60K | 1300 | **60.0** | 10984 MiB |
-| GSQ-RCO IQ3_XXS | 262144 | Speedy | MTP | ~60K | 1288 | **69.3** | 11215 MiB |
+| GSQ-RCO IQ3_XXS | 262144 | Strata | DFlash2 | ~60K | 1294 | **62.7** | 10982 MiB |
 | UD-IQ4_XS | 262144 | Speedy | MTP | ~60K | 1128 | **47.9** | 11337 MiB |
-| GSQ-RCO IQ3_XXS | 204800 | Strata | DFlash2 | ~120K | 1235 | **60.6** | 10984 MiB |
-| GSQ-RCO IQ3_XXS | 262144 | Speedy | MTP | ~120K | 1251 | **60.8** | 11215 MiB |
+| GSQ-RCO IQ3_XXS | 262144 | Strata | DFlash2 | ~120K | 1237 | **57.2** | 10982 MiB |
 | UD-IQ4_XS | 262144 | Speedy | MTP | ~120K | 1121 | **50.9** | 11337 MiB |
+
+## Archived configs
+
+| Config | ctx | engine | drafter | prefill t/s | decode t/s | VRAM | Archived |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| GSQ-RCO IQ3_XXS | 262144 | Speedy | MTP | 1236 | 60.6 | 11215 MiB | 2026-12-05 — superseded by Strata DFlash2 at the same context (1331 / 66.1); config in git history |
+
+The rig keeps the retired Speedy config as `speedy-iq3_xxs.json.archived-20261205` for rollback; its llama-swap entry and gateway alias are removed.
