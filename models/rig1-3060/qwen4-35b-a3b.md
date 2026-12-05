@@ -10,7 +10,7 @@ Updated: 2026-12-05 · [methodology](../../methodology.md)
 
 | Config | ctx | engine | drafter | prefill t/s | decode t/s | VRAM | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UD-Q4_K_XL | 262144 | Strata | MTP (K 3) | 1786 | **93.6** | 11314 MiB | `--kv int8`, `--kv-resident 16384`, `--prefill 4096`, CPU vision encoder |
+| UD-Q4_K_XL | 262144 | Strata | MTP | 1786 | **93.6** | 11314 MiB | `--kv int8`, `--kv-resident 16384`, `--prefill 4096`, CPU vision encoder |
 
 ## Configs
 
@@ -63,5 +63,5 @@ Real-task timing test of a long-context code-refactor task ([test-prompts.md](..
 
 | Config | ctx | engine | drafter | prompt | prefill t/s | decode t/s | VRAM |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UD-Q4_K_XL | 262144 | Strata | MTP (K 3) | ~60K | 1668 | **95.1** | 11314 MiB |
-| UD-Q4_K_XL | 262144 | Strata | MTP (K 3) | ~120K | 1589 | **87.9** | 11314 MiB |
+| UD-Q4_K_XL | 262144 | Strata | MTP | ~60K | 1668 | **95.1** | 11314 MiB |
+| UD-Q4_K_XL | 262144 | Strata | MTP | ~120K | 1589 | **87.9** | 11314 MiB |

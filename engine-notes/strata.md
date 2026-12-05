@@ -1,6 +1,6 @@
 # Strata
 
-[Niko1221/Strata](https://github.com/Niko1221/Strata), the pack engine on Rig 1; the notes below describe the current pin: app **0.2.27**, engine build `0.1.73`, control `0.1.74.4` ([rig1-3060.md](../rig1-3060.md)).
+[Niko1221/Strata](https://github.com/Niko1221/Strata), the pack engine on Rig 1 and Rig 2; the notes below describe the current pins: Rig 1 app **0.2.27**, engine build `0.1.73`, control `0.1.74.4` ([rig1-3060.md](../rig1-3060.md)); Rig 2 app **0.2.28** (`strata-engine-bin 0.2.28-1`, build `0.1.75.0`, q4_lite `0.1.74`; [rig2-3090.md](../rig2-3090.md)).
 
 A llama.cpp-derived engine that runs [Qwen3.8-Flash-Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next) (~125B parameters, 24,576 routed experts, ~10 of them used per token) on one 12 GB consumer card, by splitting the work across the whole PC instead of fitting the model in VRAM:
 

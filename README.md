@@ -1,6 +1,6 @@
 # local-llm-benchmarks
 
-Benchmark reports for running local LLMs on two consumer GPUs, using three builds of [llama.cpp](https://github.com/ggml-org/llama.cpp): upstream llama.cpp, [ik-llama.cpp](https://github.com/ikawrakow/ik_llama.cpp), and the [moe-cache fork](https://github.com/GenerelSchwerz/llama.cpp) (branch `moe-cache`). One Rig 2 model also has a [vLLM](https://github.com/syv-ai/HyperQwen) container stack, and Rig 1 runs Qwen3.8-Flash-Next on two pack-engine builds: the [Strata](https://github.com/Niko1221/Strata) pack engine and its tuned [Speedy](https://github.com/DevDock-AI/Speedy) fork.
+Benchmark reports for running local LLMs on two consumer GPUs, using three builds of [llama.cpp](https://github.com/ggml-org/llama.cpp): upstream llama.cpp, [ik-llama.cpp](https://github.com/ikawrakow/ik_llama.cpp), and the [moe-cache fork](https://github.com/GenerelSchwerz/llama.cpp) (branch `moe-cache`). One Rig 2 model also has a [vLLM](https://github.com/syv-ai/HyperQwen) container stack; Rig 2 runs Qwen4-35B-A3B on [Strata](https://github.com/Niko1221/Strata), and Rig 1 runs Qwen3.8-Flash-Next on Strata and its tuned [Speedy](https://github.com/DevDock-AI/Speedy) fork.
 
 ## Rigs
 
@@ -15,7 +15,7 @@ Rig 1 was first benchmarked 2026-09-10; the engines used on each rig are listed 
 - **llama.cpp** ([ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp)) - upstream stock builds (Rig 1, Rig 2). Flags/defaults: [engine-notes/upstream-stock.md](engine-notes/upstream-stock.md).
 - **ik-llama.cpp** ([ikawrakow/ik_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp), Rig 1) - Ilya Kawrakow's performance fork of llama.cpp. Flag syntax: [engine-notes/ik-llama.md](engine-notes/ik-llama.md).
 - **llama.cpp (moe-cache fork)** ([GenerelSchwerz/llama.cpp](https://github.com/GenerelSchwerz/llama.cpp), branch `moe-cache`, both rigs) - a llama.cpp fork adding a dynamic CUDA expert cache (`--moe-expert-cache-size`; no profile/trace step needed) and an opt-in generic hybrid CPU/GPU executor (`--moe-hybrid`) with model-bound expert profiles; while the cache is enabled it overrides `-ncmoe` placement. Flags and the `--experimental-logs` validation recipe: [engine-notes/moe-cache-fork.md](engine-notes/moe-cache-fork.md).
-- **Strata** ([Niko1221/Strata](https://github.com/Niko1221/Strata), Rig 1) - a llama.cpp-derived engine that runs Qwen3.8-Flash-Next and Qwen4-35B-A3B from a *pack* (expert rows indexed on the SSD, all experts pinned in host RAM, an adaptive VRAM expert cache) behind its own OpenAI/Anthropic API server. The two families run on different engine components: the Flash-Next tree and a `q4_lite`-geometry shape engine for Qwen4. Not a `llama-server` build: its rows are measured through Strata's own `/v1/chat/completions` route with a chat template always applied, so they are not directly comparable with the llama.cpp rows above. Flags, the KV modes and the llama.cpp flag mapping: [engine-notes/strata.md](engine-notes/strata.md).
+- **Strata** ([Niko1221/Strata](https://github.com/Niko1221/Strata), Rig 1, Rig 2) - a llama.cpp-derived engine that runs Qwen3.8-Flash-Next and Qwen4-35B-A3B from a *pack* (expert rows indexed on the SSD, all experts pinned in host RAM, an adaptive VRAM expert cache) behind its own OpenAI/Anthropic API server. The two families run on different engine components: the Flash-Next tree and a `q4_lite`-geometry shape engine for Qwen4. Not a `llama-server` build: its rows are measured through Strata's own `/v1/chat/completions` route with a chat template always applied, so they are not directly comparable with the llama.cpp rows above. Flags, the KV modes and the llama.cpp flag mapping: [engine-notes/strata.md](engine-notes/strata.md).
 - **Speedy** ([DevDock-AI/Speedy](https://github.com/DevDock-AI/Speedy), Rig 1) - a measured fork of Strata with built-in production defaults, an MTP drafter and the same pack/API surface. Flags and quirks: [engine-notes/speedy.md](engine-notes/speedy.md); recommended config and rows: [models/rig1-3060/qwen38-flash-next.md](models/rig1-3060/qwen38-flash-next.md).
 
 Current per-rig engine pins (build ids with dates) live on the rig pages: [rig1-3060.md](rig1-3060.md), [rig2-3090.md](rig2-3090.md).
@@ -69,8 +69,9 @@ Headline tables list only usable configs (full context, no rejected/OOM setups);
 | Swift-1.5-Qwen3.8-27B | Swift-1.5-INT4-fast | vLLM | 167936 | 1741 | **115.1** |
 | Swift-1.5-Qwen3.8-27B | Swift-1.5-INT4-fast | vLLM | 262144 | 1703 | **90.8** |
 | Cyber-Tiel-Coder-35B-A3B | UD-Q4_K_XL | moe-cache fork | 262144 | 3555 | **151.6** |
+| Qwen4-35B-A3B | UD-Q4_K_XL + MTP | Strata | 262144 | 4207 | **210.5** |
 
-All rows here are measured on the 10k opencode session prompt ([test-prompts.md](test-prompts.md)) on the current engine pins (rig pages).
+All rows here are measured on the 10k opencode session prompt ([test-prompts.md](test-prompts.md)) on the current engine pins (rig pages). The Strata Qwen4 row uses the engine's auto expert cache (~23.4 GiB process, ~1.0 GiB free), outside the 22 GB llama.cpp/vLLM cap; its 250 W served-entry numbers are not recorded.
 
 ## Coding benchmark (shoko-logs)
 
