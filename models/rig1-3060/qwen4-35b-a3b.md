@@ -19,8 +19,8 @@ Updated: 2026-12-05 · [methodology](../../methodology.md)
     {
       "exe": "<engine>/strata",
       "args": ["--pack", "<pack>/qwen4-35b-a3b-ud-q4_k_xl",
-               "--native", "<models>/qwen4-35b-a3b/trunk40.gguf",
-               "--native-dense-gguf", "<models>/qwen4-35b-a3b/trunk40.gguf",
+               "--native", "<models>/Qwen4-35B-A3B-UD-Q4_K_XL-trunk40.gguf",
+               "--native-dense-gguf", "<models>/Qwen4-35B-A3B-UD-Q4_K_XL-trunk40.gguf",
                "--ple-gguf", "<models>/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
                "--expert-profile", "<data>/models/qwen4-35b-a3b/expert-profile-40x256.bin",
                "--expert-cache", "auto", "--prefill", "4096", "--vram-reserve-mib", "512",
