@@ -50,7 +50,7 @@ Headline tables list only usable configs (full context, no rejected/OOM setups);
 | Qwen3.8-Flash-Next | UD-IQ4_XS + tuned MTP | Speedy | 262144 | 1024 | 49.2 |
 | Swift-1.5-Qwen3.8-Flash-Next | GSQ-RCO IQ3_XXS + MTP | Strata | 204800 | 1195 | **68.1** |
 | Swift-1.5-Qwen3.8-Flash-Next | GSQ-RCO IQ3_XXS + MTP | Speedy | 204800 | 1243 | **59.1** |
-| Qwen4-35B-A3B | UD-Q4_K_XL + MTP | Strata | 262144 | 1786 | **93.6** |
+| Qwen4-35B-A3B | UD-Q4_K_XL + MTP, Q8_0 PLE | Strata | 262144 | 1788 | **93.3** |
 | Gemma4-26B-A4B | Q4_K_M | moe-cache fork | 32768 | 1268 | **78.6** |
 
 All rows here are measured on the 10k opencode session prompt ([test-prompts.md](test-prompts.md)) on the current engine pins (rig pages). The Gemma4 row is a chat-tuned config - not useful for coding on Rig 1. Both UD-IQ4_XS rows use the tuned coding MTP drafter (`rt-tuned`, English draft vocabulary); Swift uses the stock MTP head.
