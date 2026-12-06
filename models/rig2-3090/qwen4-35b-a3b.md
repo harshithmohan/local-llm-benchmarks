@@ -2,7 +2,7 @@
 
 Updated: 2026-12-06 · [methodology](../../methodology.md)
 
-`UD-Q4_K_XL` (`qwen4exp_q4_lite`, native ctx 1,048,576, MTP built from the Qwen4 MTP checkpoint at install). Model card: [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) (`UD-Q4_K_XL`, 2 shards; shard 2 is the PLE table and is shared across quants).
+`UD-Q4_K_XL` (`qwen4exp_q4_lite`, native ctx 1,048,576, MTP built from the Qwen4 MTP checkpoint at install). Model card: [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) (`UD-Q4_K_XL`, 2 shards). The PLE table is served from the same repo's `engram/` folder, `Qwen4-35B-A3B-engram-Q8_0.gguf` (21,760,487,616 B), read straight from the file on this host.
 
 `Qwen4-35B-A3B` (35B total = 3B active compute + 20B n-gram embedding (PLE) + 2B MTP; 40 layers = 10 x (3 x (Gated DeltaNet -> MoE) -> 1 x (Qwen Sparse Attention -> MoE)), 256 experts, 8 routed + 1 shared per token). Strata serves this architecture from the separate `q4_lite` shape engine (`strata-q4-lite` 0.1.74), not the Flash-Next engine build. Thinking effort `high` (default; `xhigh`/`high`/`low`/`off` supported), card thinking sampling in the config.
 
@@ -10,7 +10,7 @@ Updated: 2026-12-06 · [methodology](../../methodology.md)
 
 | Config | ctx | engine | drafter | prefill t/s | decode t/s | VRAM | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UD-Q4_K_XL | 524288 | Strata | MTP | 4200 | **195.9** | 23422 MiB | `--kv int8`, `--kv-resident 16384`, `--prefill 4096`, CPU vision encoder |
+| UD-Q4_K_XL | 524288 | Strata | MTP | 4144 | **207.6** | 23426 MiB | `--kv int8`, `--kv-resident 16384`, `--prefill 4096`, CPU vision encoder |
 
 ## Configs
 
@@ -21,7 +21,8 @@ Updated: 2026-12-06 · [methodology](../../methodology.md)
       "args": ["--pack", "<data>/packs/qwen4-35b-a3b-ud-q4_k_xl",
                "--native", "<models>/Qwen4-35B-A3B-UD-Q4_K_XL-trunk40.gguf",
                "--native-dense-gguf", "<models>/Qwen4-35B-A3B-UD-Q4_K_XL-trunk40.gguf",
-               "--ple-gguf", "<models>/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+               "--ple-gguf", "<models>/Qwen4-35B-A3B-engram-Q8_0.gguf",
+               "--ple-io", "direct",
                "--expert-profile", "<data>/models/expert-profile-40x256.bin",
                "--expert-cache", "auto", "--prefill", "4096", "--vram-reserve-mib", "512",
                "--kv", "int8", "--spec", "2",
@@ -49,7 +50,7 @@ Updated: 2026-12-06 · [methodology](../../methodology.md)
 
 `<engine>` is the `q4_lite` shape-engine directory from the installed Strata package, `<data>` is the Strata data root (the folder holding `packs/` and `mtp/`), and `<models>` is the llama-swap models folder. `qwen4_mtp` / `qwen4_mtp_mode` / `qwen4_mtp_spec` are the Qwen4 sidecar keys the serve layer turns into `--mtp` + `--spec`; `drafting` stays `off` because the MTP path is driven by them.
 
-The pack is built from the shard-1 trunk split (`trunk40.gguf`); shard 2 is the PLE table and is shared across quants; MTP comes from the Qwen4 MTP checkpoint. Shard 1 (`-00001-of-00002.gguf`) is used only by the vision block and is not substituted for the text native.
+The pack is built from the shard-1 trunk split (`trunk40.gguf`); the PLE table is the table-only Q8_0 engram GGUF; MTP comes from the Qwen4 MTP checkpoint. Shard 1 (`-00001-of-00002.gguf`) is used only by the vision block and is not substituted for the text native.
 
 ## Notes
 
@@ -57,9 +58,11 @@ The pack is built from the shard-1 trunk split (`trunk40.gguf`); shard 2 is the 
 - Native context is 1,048,576; this deploy serves 524288 with 16384 KV tokens resident, the rest streamed.
 - Vision is on: the `vision` block points at the shape tree's `strata-vision` and `mmproj-Qwen4-35B-A3B-BF16.gguf`, encoder on the CPU (`gpu: false`, 8 threads, 4096-token cap / 1024-token floor). The text native is `trunk40.gguf`; shard 1 is retained for the vision block.
 
+- The PLE table is read straight from the file (`--ple-io direct`): the 19.9 GiB expert store fills this 31 GB host's RAM, so a RAM lock is not an option and the table stays on storage. The load logs a probe (`PLE direct read probe: 64-84k rows/s (fine)`); decode is unaffected because only a few rows are read per token.
+
 ## Long-context refactor benchmark
 
 | Config | ctx | engine | drafter | prompt | prefill t/s | decode t/s | VRAM |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UD-Q4_K_XL | 524288 | Strata | MTP | ~60K | 4146 | **216.7** | 23422 MiB |
-| UD-Q4_K_XL | 524288 | Strata | MTP | ~120K | 3939 | **207.6** | 23422 MiB |
+| UD-Q4_K_XL | 524288 | Strata | MTP | ~60K | 4198 | **209.0** | 23426 MiB |
+| UD-Q4_K_XL | 524288 | Strata | MTP | ~120K | 3889 | **195.2** | 23426 MiB |
