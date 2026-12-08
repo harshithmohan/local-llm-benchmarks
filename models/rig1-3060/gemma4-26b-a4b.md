@@ -31,8 +31,7 @@ Updated: 2026-11-27 · [methodology](../../methodology.md)
 ## Notes
 
 - The expert cache fills lazily, so a load-time VRAM reading badly understates steady state: this config reports ~3 GiB at load and ~11.5 GiB during decode. Read VRAM during decode.
-- The cache ceiling is 72 slabs. 80 is VRAM-bound (fails both with and without `--phase-aware-workspace`); 88/96 load but flip the MoE onto the fork's grouped execution path, which this arch cannot run - `op not supported ffn_moe_gate_up-24 (MUL_MAT_ID)` -> `required grouped execution failed` (`ret = -3`).
-- `--phase-aware-workspace` frees nothing at steady state on this model, so the 72-slab ceiling stands.
+- The cache ceiling is 72 slabs; 80 is VRAM-bound and 88/96 fail on this arch - `--phase-aware-workspace` does not raise it.
 
 ## Long-context refactor benchmark
 
