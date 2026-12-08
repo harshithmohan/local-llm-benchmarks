@@ -10,12 +10,12 @@ Updated: 2026-12-08 · [methodology](../../methodology.md)
 
 | Config | ctx | engine | drafter | prefill t/s | decode t/s | VRAM | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UD-Q4_K_XL | 262144 | Strata | MTP | 2287 | **94.4** | 11353 MiB | `--kv int8`, `--kv-resident 16384`, `--prefill 4096`, CPU vision encoder |
-| UD-Q6_K_XL | 262144 | Strata | MTP | 2085 | **84.3** | 11367 MiB | same flags as UD-Q4_K_XL; slower, Q6_K expert rows |
+| UD-Q4_K_XL | 524288 | Strata | MTP | 2260 | **87.6** | 11355 MiB | `--kv int8`, `--kv-resident 16384`, `--prefill 4096`, CPU vision encoder |
+| UD-Q6_K_XL | 524288 | Strata | MTP | 2067 | **86.5** | 11361 MiB | same flags as UD-Q4_K_XL; slower, Q6_K expert rows |
 
 ## Configs
 
-### UD-Q4_K_XL - Strata `q4_lite` shape engine, 262144
+### UD-Q4_K_XL - Strata `q4_lite` shape engine, 524288
 
     {
       "exe": "<engine>/strata",
@@ -26,7 +26,7 @@ Updated: 2026-12-08 · [methodology](../../methodology.md)
                "--expert-profile", "<data>/models/qwen4-35b-a3b/expert-profile-40x256.bin",
                "--expert-cache", "auto", "--prefill", "4096", "--vram-reserve-mib", "512",
                "--kv", "int8", "--spec", "2",
-               "--max-context", "262144", "--kv-resident", "16384", "--vision"],
+               "--max-context", "524288", "--kv-resident", "16384", "--vision"],
       "cwd": "<engine>",
       "tokenizer": "<pack>/qwen4-35b-a3b-ud-q4_k_xl/tokenizer",
       "model_name": "qwen4-35b-a3b-ud-q4_k_xl",
@@ -54,14 +54,14 @@ Entry env: `STRATA_KEEP_EMPTY_TURNS=1`. `<engine>` is the shape engine's `curren
 ## Notes
 
 - The UD-Q4_K_XL trunk needs 22 GiB resident; this card has 12 GB, so the served mode streams it from host RAM. That is the intended config here, not a degraded one.
-- Qwen4 native context is 1,048,576; this deploy serves 262144. Only 16384 KV tokens are resident on the card, the rest streams.
+- Qwen4 native context is 1,048,576; this deploy serves 524288. Only 16384 KV tokens are resident on the card, the rest streams.
 - The Q8_0 table is resident in host RAM, not on the card: 20.3 GiB locked, loaded in ~1-2 s at start. VRAM is unchanged at ~11.3 GiB.
 
 ## Long-context refactor benchmark
 
 | Config | ctx | engine | drafter | prompt | prefill t/s | decode t/s | VRAM |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UD-Q4_K_XL | 262144 | Strata | MTP | ~60K | 2117 | **93.8** | 11353 MiB |
-| UD-Q4_K_XL | 262144 | Strata | MTP | ~120K | 1990 | **90.3** | 11353 MiB |
-| UD-Q6_K_XL | 262144 | Strata | MTP | ~60K | 1950 | **79.3** | 11367 MiB |
-| UD-Q6_K_XL | 262144 | Strata | MTP | ~120K | 1841 | **77.8** | 11367 MiB |
+| UD-Q4_K_XL | 524288 | Strata | MTP | ~60K | 2114 | **84.8** | 11355 MiB |
+| UD-Q4_K_XL | 524288 | Strata | MTP | ~120K | 1961 | **83.9** | 11355 MiB |
+| UD-Q6_K_XL | 524288 | Strata | MTP | ~60K | 1948 | **73.4** | 11361 MiB |
+| UD-Q6_K_XL | 524288 | Strata | MTP | ~120K | 1836 | **71.0** | 11361 MiB |
