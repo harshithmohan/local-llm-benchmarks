@@ -50,7 +50,7 @@ Headline tables list only usable configs (full context, no rejected/OOM setups);
 | Qwen3.8-Flash-Next | UD-IQ4_XS + tuned MTP | Speedy | 262144 | 1024 | 49.2 |
 | Swift-1.5-Qwen3.8-Flash-Next | GSQ-RCO IQ3_XXS + MTP | Strata | 204800 | 1195 | **68.1** |
 | Swift-1.5-Qwen3.8-Flash-Next | GSQ-RCO IQ3_XXS + MTP | Speedy | 204800 | 1243 | **59.1** |
-| Qwen4-35B-A3B | UD-Q4_K_XL + MTP, Q8_0 PLE | Strata | 262144 | 1788 | **93.3** |
+| Qwen4-35B-A3B | UD-Q4_K_XL + MTP, Q8_0 PLE | Strata | 262144 | 2287 | **94.4** |
 | Gemma4-26B-A4B | Q4_K_M | moe-cache fork | 32768 | 1268 | **78.6** |
 
 All rows here are measured on the 10k opencode session prompt ([test-prompts.md](test-prompts.md)) on the current engine pins (rig pages). The Gemma4 row is a chat-tuned config - not useful for coding on Rig 1. Both UD-IQ4_XS rows use the tuned coding MTP drafter (`rt-tuned`, English draft vocabulary); Swift uses the stock MTP head.
@@ -65,9 +65,9 @@ Headline tables list only usable configs (full context, no rejected/OOM setups);
 | Qwen3.8-27B | W4A16-AutoRound-fast | vLLM | 262144 | 1705 | **88.1** |
 | Swift-1.5-Qwen3.8-27B | Swift-1.5-INT4-fast | vLLM | 167936 | 1741 | **115.1** |
 | Swift-1.5-Qwen3.8-27B | Swift-1.5-INT4-fast | vLLM | 262144 | 1703 | **90.8** |
-| Qwen4-35B-A3B | UD-Q4_K_XL + MTP, Q8_0 PLE | Strata | 524288 | 4144 | **207.6** |
+| Qwen4-35B-A3B | UD-Q6_K_XL + MTP, Q8_0 PLE | Strata | 524288 | 4969 | **214.1** |
 
-All rows here are measured on the 10k opencode session prompt ([test-prompts.md](test-prompts.md)) on the current engine pins (rig pages). The Strata Qwen4 row uses the engine's auto expert cache (~23.4 GiB process, ~1.0 GiB free), outside the 22 GB llama.cpp/vLLM cap; its 250 W served-entry numbers are not recorded.
+All rows here are measured on the 10k opencode session prompt ([test-prompts.md](test-prompts.md)) on the current engine pins (rig pages). The Strata Qwen4 row runs under the same 22 GB ± 250 MB cap as the rest (`--vram-reserve-mib 2176`; 21,856 MiB peak); its 250 W served-entry numbers are not recorded.
 
 ## Coding benchmark (shoko-logs)
 
