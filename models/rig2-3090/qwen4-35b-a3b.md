@@ -1,16 +1,17 @@
 # Qwen4-35B-A3B (Rig 2) - recommended configs
 
-Updated: 2026-12-06 · [methodology](../../methodology.md)
+Updated: 2026-12-08 · [methodology](../../methodology.md)
 
 `UD-Q4_K_XL` (`qwen4exp_q4_lite`, native ctx 1,048,576, MTP). Model card: [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) (`UD-Q4_K_XL`, 2 shards). The PLE table is served from the same repo's `engram/` folder, `Qwen4-35B-A3B-engram-Q8_0.gguf` (21,760,487,616 B), read straight from the file on this host.
 
-`Qwen4-35B-A3B` (35B total = 3B active compute + 20B n-gram embedding (PLE) + 2B MTP; 40 layers = 10 x (3 x (Gated DeltaNet -> MoE) -> 1 x (Qwen Sparse Attention -> MoE)), 256 experts, 8 routed + 1 shared per token). Strata serves this architecture from the separate `q4_lite` shape engine (`strata-q4-lite` 0.1.74), not the Flash-Next engine build. Thinking effort `high` (default; `xhigh`/`high`/`low`/`off` supported), card thinking sampling in the config.
+`Qwen4-35B-A3B` (35B total = 3B active compute + 20B n-gram embedding (PLE) + 2B MTP; 40 layers = 10 x (3 x (Gated DeltaNet -> MoE) -> 1 x (Qwen Sparse Attention -> MoE)), 256 experts, 8 routed + 1 shared per token). Strata serves this architecture from the separate `q4_lite` shape engine (`strata-q4-lite` 0.1.77 on app 0.2.29), not the Flash-Next engine build. Thinking effort `high` (default; `xhigh`/`high`/`low`/`off` supported), card thinking sampling in the config.
 
 ## Recommended configs
 
 | Config | ctx | engine | drafter | prefill t/s | decode t/s | VRAM | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UD-Q4_K_XL | 524288 | Strata | MTP | 4144 | **207.6** | 23426 MiB | `--kv int8`, `--kv-resident 16384`, `--prefill 4096`, CPU vision encoder |
+| UD-Q4_K_XL | 524288 | Strata | MTP | 5187 | **203.8** | 21810 MiB | `--kv int8`, `--kv-resident 16384`, `--prefill 4096`, `--vram-reserve-mib 2176`, CPU vision encoder |
+| UD-Q6_K_XL | 524288 | Strata | MTP | 4969 | **214.1** | 21856 MiB | same profile as UD-Q4_K_XL |
 
 ## Configs
 
@@ -24,7 +25,7 @@ Updated: 2026-12-06 · [methodology](../../methodology.md)
                "--ple-gguf", "<models>/Qwen4-35B-A3B-engram-Q8_0.gguf",
                "--ple-io", "direct",
                "--expert-profile", "<data>/models/expert-profile-40x256.bin",
-               "--expert-cache", "auto", "--prefill", "4096", "--vram-reserve-mib", "512",
+               "--expert-cache", "auto", "--prefill", "4096", "--vram-reserve-mib", "2176",
                "--kv", "int8", "--spec", "2",
                "--max-context", "524288", "--kv-resident", "16384", "--vision"],
       "cwd": "<engine>",
@@ -48,13 +49,16 @@ Updated: 2026-12-06 · [methodology](../../methodology.md)
       "env": {"CUDA_DEVICE_ORDER": "PCI_BUS_ID", "STRATA_NO_ARENA_THP": "1"}
     }
 
-`<engine>` is the `q4_lite` shape-engine directory from the installed Strata package, `<data>` is the Strata data root (the folder holding `packs/` and `mtp/`), and `<models>` is the llama-swap models folder. `qwen4_mtp` / `qwen4_mtp_mode` / `qwen4_mtp_spec` are the Qwen4 sidecar keys the serve layer turns into `--mtp` + `--spec`; `drafting` stays `off` because the MTP path is driven by them.
+`<engine>` is the `q4_lite` shape-engine directory from the installed Strata package, `<data>` is the Strata data root (the folder holding `packs/` and `mtp/`), and `<models>` is the llama-swap models folder. `qwen4_mtp` / `qwen4_mtp_mode` / `qwen4_mtp_spec` point at the MTP runtime; `drafting` stays `off` because the sidecar is configured by these keys.
 
 Shard 1 (`-00001-of-00002.gguf`) is used only by the vision block and is not substituted for the text native.
 
+`UD-Q6_K_XL` is the same profile with `qwen4-35b-a3b-ud-q6_k_xl` in the pack/native/model_name paths and its own trunk40.
+
 ## Notes
 
-- Native context is 1,048,576; this deploy serves 524288 with 16384 KV tokens resident, the rest streamed.
+- Native context is 1,048,576, but 524288 is past the trained 262144 window (the engine warns); 16384 KV tokens stay resident and the rest stream.
+- `--vram-reserve-mib 2176` sizes the auto expert cache to stay under the rig's 22 GB ± 250 MB cap: 21,810 MiB (Q4) and 21,856 MiB (Q6) during decode, 672–718 MiB under a flat 22 GiB.
 - Vision needs shard 1 kept for the `vision` block.
 - The PLE table is read straight from the file (`--ple-io direct`): the 19.9 GiB expert store fills this 31 GB host's RAM, so a RAM lock is not an option and the table stays on storage. Decode is unaffected because only a few rows are read per token.
 
@@ -62,5 +66,7 @@ Shard 1 (`-00001-of-00002.gguf`) is used only by the vision block and is not sub
 
 | Config | ctx | engine | drafter | prompt | prefill t/s | decode t/s | VRAM |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UD-Q4_K_XL | 524288 | Strata | MTP | ~60K | 4198 | **209.0** | 23426 MiB |
-| UD-Q4_K_XL | 524288 | Strata | MTP | ~120K | 3889 | **195.2** | 23426 MiB |
+| UD-Q4_K_XL | 524288 | Strata | MTP | ~60K | 5031 | **227.1** | 21810 MiB |
+| UD-Q4_K_XL | 524288 | Strata | MTP | ~120K | 4692 | **186.9** | 21810 MiB |
+| UD-Q6_K_XL | 524288 | Strata | MTP | ~60K | 4809 | **181.7** | 21856 MiB |
+| UD-Q6_K_XL | 524288 | Strata | MTP | ~120K | 4469 | **165** | 21856 MiB |
