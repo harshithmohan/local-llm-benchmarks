@@ -1,8 +1,8 @@
 # Qwen3.8-Flash-Next (Rig 1) - recommended configs
 
-Updated: 2026-12-05 · [methodology](../../methodology.md)
+Updated: 2026-12-10 · [methodology](../../methodology.md)
 
-Strata 0.2.27 (engine 0.1.73) with a tuned MTP drafter is the recommended build for the served UD-IQ4_XS; Speedy 0.6.7 with the same tuned MTP drafter serves the same 4-bit UD-IQ4_XS weights, measured as a slower alternative.
+Strata 0.2.27 (engine 0.1.73) with a tuned MTP drafter is the recommended build for the served UD-IQ4_XS; Speedy 0.7.1 with the same tuned MTP drafter serves the same 4-bit UD-IQ4_XS weights, measured as a slower alternative.
 
 `Qwen3.8-Flash-Next` (`qwen4exp`, native ctx 262144, 512 experts, 177B total = 125B compute + 51B n-gram embedding table + 4B MTP; 48 layers = 12 x (3 x Gated DeltaNet -> MoE + 1 x Qwen Sparse Attention -> MoE), 10 routed + 1 shared expert per token). The served `UD-IQ4_XS` quant is the 4-shard `main` build; the tuned MTP head is the `rt-tuned` drafter.
 
@@ -11,7 +11,7 @@ Strata 0.2.27 (engine 0.1.73) with a tuned MTP drafter is the recommended build 
 | Config | ctx | engine | drafter | prefill t/s | decode t/s | VRAM | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | UD-IQ4_XS | 262144 | Strata | MTP | 1328 | **59.2** | 11088 MiB | `--kv int8`, tuned `rt-tuned` drafter, CPU vision encoder; serve adds `--kv-resident 20480` |
-| UD-IQ4_XS | 262144 | Speedy | MTP | 1024 | **49.2** | 11337 MiB | `--kv int8`, tuned `rt-tuned` drafter, CPU vision encoder |
+| UD-IQ4_XS | 262144 | Speedy | MTP | 1023 | **50.6** | 11337 MiB | `--kv int8`, tuned `rt-tuned` drafter, CPU vision encoder; Speedy 0.7.1 |
 
 ## Configs
 
@@ -82,6 +82,6 @@ Entry env: `STRATA_KEEP_EMPTY_TURNS=1`. Config JSON `env`: `STRATA_ROUTE_TAIL_SK
 | Config | ctx | engine | drafter | prompt | prefill t/s | decode t/s | VRAM |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | UD-IQ4_XS | 262144 | Strata | MTP | ~60K | 1291 | **53.3** | 11088 MiB |
-| UD-IQ4_XS | 262144 | Speedy | MTP | ~60K | 1128 | **47.9** | 11337 MiB |
+| UD-IQ4_XS | 262144 | Speedy | MTP | ~60K | 1133 | **49.2** | 11337 MiB |
 | UD-IQ4_XS | 262144 | Strata | MTP | ~120K | 1233 | **53.9** | 11088 MiB |
-| UD-IQ4_XS | 262144 | Speedy | MTP | ~120K | 1121 | **50.9** | 11337 MiB |
+| UD-IQ4_XS | 262144 | Speedy | MTP | ~120K | 1124 | **48.2** | 11337 MiB |
