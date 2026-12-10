@@ -1,8 +1,10 @@
 # Speedy
 
-Measured, tuned fork of [Strata](strata.md) by [DevDock-AI/Speedy](https://github.com/DevDock-AI/Speedy), MIT. Installed: Speedy **0.6.7**, engine build **0.1.53**, tag commit `b4e87ec`; prebuilt sm_86 CUDA release. The release tarball contains the engine binary (plus an optional Inkling engine not used here) only; the OpenAI/Anthropic API layer comes from the source tree's `serve/` and `strata_control/` Python packages and runs on the Strata terminal's bundled CPython. Same pack format, tokenizer and API surface as Strata; it uses a pack per quant, the model's MTP head and the `strata-vision` reader.
+Measured, tuned fork of [Strata](strata.md) by [DevDock-AI/Speedy](https://github.com/DevDock-AI/Speedy), MIT. Installed: Speedy **0.7.1**, engine build **0.1.53**, tag commit `9e4ed16`, base upstream Strata **0.2.28**; prebuilt sm_86 CUDA release. The release tarball contains the engine binary (plus an optional Inkling engine not used here) only; the OpenAI/Anthropic API layer comes from the source tree's `serve/` and `strata_control/` Python packages and runs on the Strata terminal's bundled CPython. Same pack format, tokenizer and API surface as Strata; it uses a pack per quant, the model's MTP head and the `strata-vision` reader.
 
 ## What changes against Strata
+
+- **sm_86 prompt switches and PLE residency (base upstream Strata 0.2.28).** The sm_86 table carries 12 switches: `ADAPT_NOWAIT ADAPT_LAG CPU_IQ_ALL_EXACT1 SIDE_MIXER GR_UP75 GU_SWIGLU QSA_ROWS B6_MMVQ_ROWS PLE_COMPACT PLE_COPY_STREAM PF_FUSED_KQ HC_UPMIX` (`STRATA_SM86_PERF=0` turns them off). The last four are bitwise prompt-path items (upstream states prompts +2.2–2.6 % for the four together). The per-layer embedding table takes the `--ple-io ram` residency policy and locks in RAM before serving (26.8 GiB on this rig, 1.2 s), so the serve process holds that much host RAM while the GPU slot count stays ~2017; the startup log prints `--ple-io ram chosen by the residency policy`. The mid-coverage adaptive rule (#4870) exists, but the pinned `--adapt-swaps 80` overrides only the swap count. `free VRAM with everything loaded` is ~548 MiB on the bench shape (544 MiB on the served entry). Carried from 0.2.28: cuBLAS warm, QSA norm+rotary fusion, watchdog-limits fix, `--mtp-q4` IQ4_XS head buffer fix, default-on `STRATA_THINK_FENCE` / `STRATA_TOOL_UNION_TYPES` / `STRATA_ENGINE_DIED_RETRY`, tool-call-after-`</think>` recovery. Not used here: Qwen4/Inkling/Windows/LoRA items, `STRATA_DENSE_I8`, the opt-in PCIe knobs.
 
 - **Production defaults.** The engine applies 12 built-in production defaults at startup; `STRATA_UPSTREAM_DEFAULTS=1` turns them off. Do not set that switch on a served entry.
 - **MTP.** The 1x preset recommends MTP on this 12 GB card; the UD-IQ4_XS entry uses the tuned coding head (`--mtp <mtp>/rt-tuned`). DFlash2 is compiled in but is not the recommended drafter here.
@@ -22,7 +24,7 @@ Measured, tuned fork of [Strata](strata.md) by [DevDock-AI/Speedy](https://githu
 
 - Cold-load and `/v1/chat/completions` work on the served entry; `--prompt-cache 0` benchmark runs use `cache_n` 0, `predicted_n` 512 and record the second pass.
 - The 200K UD run reaches 200636 prompt tokens.
-- Serve suite: 1967 tests, 57 skipped, one known non-product error (`test_git_update_and_rollback`; the container has no `git`). `IncrementalPrompts.test_turns` passes. llama-swap E2E passes on the served entry: smoke, forced tool call, prompt-cache hit (`cache_n` 1469 on the second pass), and a real image with a non-empty answer; `/health` reports the running release.
+- Serve suite: 1993 tests, 57 skipped, one known non-product error (`test_git_update_and_rollback`, `serve/test_update_check.py:237`; the container has no `git`). llama-swap E2E: cold load 1m25s, smoke `SPEEDY-OK`, forced tool call (`get_weather` Reykjavik), prompt-cache hit (`cache_n` 10549 on the second 10K request), and a real image answered `Red` (reasoning spent the first 48-token cap, so the image check needs ~200 `max_tokens`).
 
 ## Measurement
 
