@@ -1,6 +1,6 @@
 # local-llm-benchmarks
 
-Benchmark reports for running local LLMs on two consumer GPUs, using three builds of [llama.cpp](https://github.com/ggml-org/llama.cpp): upstream llama.cpp, [ik-llama.cpp](https://github.com/ikawrakow/ik_llama.cpp), and the [moe-cache fork](https://github.com/GenerelSchwerz/llama.cpp) (branch `moe-cache`). One Rig 2 model also has a [vLLM](https://github.com/syv-ai/HyperQwen) container stack; Rig 2 runs Qwen4-35B-A3B on [Strata](https://github.com/Niko1221/Strata), and Rig 1 runs Qwen3.8-Flash-Next on Strata and its tuned [Speedy](https://github.com/DevDock-AI/Speedy) fork.
+Benchmark reports for running local LLMs on two consumer GPUs, using three builds of [llama.cpp](https://github.com/ggml-org/llama.cpp): upstream llama.cpp, [ik-llama.cpp](https://github.com/ikawrakow/ik_llama.cpp), and the [moe-cache fork](https://github.com/GenerelSchwerz/llama.cpp) (branch `moe-cache`). One Rig 2 model also has a [vLLM](https://github.com/syv-ai/HyperQwen) container stack; Rig 2 runs Qwen4-35B-A3B on [Strata](https://github.com/Niko1221/Strata), and Rig 1 runs Qwen3.8-Flash-Next and Qwen4-35B-A3B on Strata and its tuned [Speedy](https://github.com/DevDock-AI/Speedy) fork.
 
 ## Rigs
 
@@ -49,6 +49,7 @@ Headline tables list only usable configs (full context, no rejected/OOM setups);
 | Qwen3.8-Flash-Next | UD-IQ4_XS + tuned MTP | Strata | 262144 | 1328 | **59.2** |
 | Qwen4-35B-A3B | UD-Q4_K_XL + MTP, Q8_0 PLE | Strata | 524288 | 2260 | **87.6** |
 | Qwen4-35B-A3B | UD-Q6_K_XL + MTP, Q8_0 PLE | Strata | 524288 | 2067 | **86.5** |
+| Qwen4-35B-A3B | UD-Q6_K_XL + MTP v1.1, Q8_0 PLE | Speedy 0.7.2 | 524288 | 2190 | **87.6** |
 | Gemma4-26B-A4B | Q4_K_M | moe-cache fork | 32768 | 1268 | **78.6** |
 
 All rows here are measured on the 10k opencode session prompt ([test-prompts.md](test-prompts.md)) on the current engine pins (rig pages). The Gemma4 row is a chat-tuned config - not useful for coding on Rig 1. The UD-IQ4_XS row uses the tuned coding MTP drafter (`rt-tuned`, English draft vocabulary).
