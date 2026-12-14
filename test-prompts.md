@@ -1,6 +1,6 @@
 # Test prompts
 
-Prompts used for benchmarking. The server test prompts below drive the prefill/decode timing runs. The 10k opencode session-context prompt is deliberately non-repetitive - repeated text can crash llama-server on the qwen4exp arch (see issues.md, PLE n-gram path). The long-context refactor prompts (60K and 120K) are near-repetitive on purpose: they are long-context stability + throughput tests, timed under the same protocol. Speed runs add `temperature: 0` only; reasoning effort and every other sampling field stay at the served/config value. These are not quality evals.
+Prompts used for benchmarking. The server test prompts below drive the prefill/decode timing runs. The 10k opencode session-context prompt is deliberately non-repetitive - repeated text can crash llama-server on the qwen4exp arch (the PLE n-gram path). The long-context refactor prompts (60K and 120K) are near-repetitive on purpose: they are long-context stability + throughput tests, timed under the same protocol. Speed runs add `temperature: 0` only; reasoning effort and every other sampling field stay at the served/config value. These are not quality evals.
 
 ## Server test prompts (prefill/decode timing)
 
@@ -26,12 +26,12 @@ Adapted from the Qwen3.8-vLLM-KVarN-MTP-Arc-Experiments project. A fixed refacto
 
 Purpose: a realistic large-prompt stability check at large ctx - NOT a replacement for the ~10k opencode session-context timing prompt above.
 
-Unlike the prompts above, this one is deliberately near-repetitive - that is what makes it realistic (real codebases are copy-paste-heavy). If a model crashes on it, that is a real server limitation to record in issues.md (e.g. the qwen4exp PLE n-gram path), not a reason to dilute the prompt.
+Unlike the prompts above, this one is deliberately near-repetitive - that is what makes it realistic (real codebases are copy-paste-heavy). If a model crashes on it, that is a real server limitation of that config (e.g. the qwen4exp PLE n-gram path), not a reason to dilute the prompt.
 
 Notes for this prompt (request protocol is shared with the 10k prompt and defined in [methodology.md](methodology.md) §Measurement methods):
 
 - Send the generated `full_prompt.txt` text; only speed is measured - no output-quality passes. Add `temperature: 0`; leave reasoning effort and the rest of sampling at the served/config value.
-- `ignore_eos: true` matters here: some engines emit EOS as the very first token on this prompt over the raw endpoint (stop_type eos, 1 predicted token, empty output) - Flash-Next (qwen4exp) does so even after the trailing closed fence is neutralized with a nonce, and the 35B moe-cache fork does so rarely (issues.md §5). The unified protocol sets it, so every pass decodes the full `n_predict` with real output and normal acceptance.
+- `ignore_eos: true` matters here: some engines emit EOS as the very first token on this prompt over the raw endpoint (stop_type eos, 1 predicted token, empty output) - Flash-Next (qwen4exp) does so even after the trailing closed fence is neutralized with a nonce, and the 35B moe-cache fork does so rarely. The unified protocol sets it, so every pass decodes the full `n_predict` with real output and normal acceptance.
 
 ### Long-context refactor, large (~120K tokens)
 

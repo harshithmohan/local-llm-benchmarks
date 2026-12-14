@@ -28,11 +28,6 @@ Updated: 2026-11-27 · [methodology](../../methodology.md)
       -b 1024 -ub 1024 \
       --temp 0.6 --top-p 0.9 --top-k 64 --min-p 0.05 --presence-penalty 0.0 --repeat-penalty 1.1
 
-## Notes
-
-- The expert cache fills lazily, so a load-time VRAM reading badly understates steady state: this config reports ~3 GiB at load and ~11.5 GiB during decode. Read VRAM during decode.
-- The cache ceiling is 72 slabs; 80 is VRAM-bound and 88/96 fail on this arch - `--phase-aware-workspace` does not raise it.
-
 ## Long-context refactor benchmark
 
-Not applicable to the 32k chat config (the model is not used for coding here).
+Not applicable.

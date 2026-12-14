@@ -2,9 +2,9 @@
 
 Updated: 2026-11-27 · [methodology](../../methodology.md)
 
-`W4A16-AutoRound-fast` (`qwen35` dense hybrid SSM + attention - only every 4th layer carries full attention, `full_attention_interval=4` - native ctx 262144, embedded MTP head). Dense, not a MoE, so no expert split applies. Runs on the [syv-ai/HyperQwen](https://github.com/syv-ai/HyperQwen) vLLM container (vLLM 0.32.0). Model card: [dbirks/Qwen3.8-27B-W4A16-AutoRound](https://huggingface.co/dbirks/Qwen3.8-27B-W4A16-AutoRound). The Swift-1.5 fine-tune of this model is a separate model: [swift-qwen38-27b.md](swift-qwen38-27b.md).
+`W4A16-AutoRound-fast` of Qwen3.8-27B, served on the [syv-ai/HyperQwen](https://github.com/syv-ai/HyperQwen) vLLM container. Model card: [dbirks/Qwen3.8-27B-W4A16-AutoRound](https://huggingface.co/dbirks/Qwen3.8-27B-W4A16-AutoRound). The Swift-1.5 fine-tune is a separate model: [swift-qwen38-27b.md](swift-qwen38-27b.md).
 
-Low-level knob transferability study: [../../experiments/qwen38-27b-da3dsoul-arc-transfer.md](../../experiments/qwen38-27b-da3dsoul-arc-transfer.md). Rig and setup: [../../rig2-3090.md](../../rig2-3090.md).
+Rig and setup: [../../rig2-3090.md](../../rig2-3090.md).
 
 ## Recommended configs
 
@@ -43,22 +43,6 @@ All rows are served with `INT8_ACT=int8`.
     #      EXTRA_ARGS=--kv-cache-memory=5300000000
     #      INT8_ACT=int8  KVARN_FP16_DEQUANT=1  EMBED_UVA=1
     # sampling (model default, from generation_config.json): temperature 1.0, top_p 0.95, top_k 20
-
-### Deployment note
-
-The profile is deployed at **167936**. With `PTH_FA=1` the int8/`CUSTOM` path plus prefix-cache mamba alignment (`--mamba-cache-mode align`) leaves 6.31 GiB for KV; at 167936 the pool is 173,207 tokens (1.03x concurrency for a full-window request), and the next window size up does not fit. Prefix caching on that backend was re-checked after the bump: 58,240 of 59,751 tokens cached on a re-send at ~60K and 118,144 of 119,293 at ~120K.
-
-## Notes
-
-- Both profiles pin the KV pool by bytes (`EXTRA_ARGS=--kv-cache-memory=...`) rather than auto-sizing, which floats with free desktop memory.
-- Both profiles run `EMBED_UVA=1`, which keeps the quantized embedding in pinned host RAM and frees ~1.1 GiB of card memory at no decode cost; that is what pays for the larger pools - the deployed int8 pool needs 6.8 GB to boot at 167936.
-- `PTH_FA=1` needs `SPEC=mtp` with `CTX=long`, no KV tier and no attention/KV/spec override in `EXTRA_ARGS`; it never auto-enables for these profiles (`DRAFT_TOKENS` is 4 and `VISION` is on), so it is set explicitly.
-- `CTX=long` needs `MAX_SEQS=4`: at the default 8 the 4-draft spec buffers push the pool below 167936 and the engine refuses to boot.
-- The KVarN profile serves the model's native 262144; vLLM refuses 290000 unless `VLLM_ALLOW_LONG_MAX_MODEL_LEN=1` (risks NaN beyond native RoPE).
-- vLLM's automatic prefix caching is ON by default in these profiles - the image's `PREFIX_CACHE` env only *adds* `--enable-prefix-caching` (with `--mamba-cache-mode align`), it cannot turn caching off; use `--no-enable-prefix-caching` in `EXTRA_ARGS` for that, as the timing rows do.
-- `PREFIX_CACHE=1` with `MTP + CTX=huge` corrupts `prompt_logprobs` only (ordinary generation is unaffected).
-- The KVarN profile runs `KVARN_FP16_DEQUANT=1`, which lifts long-context split-K decode by ~26% at ~60K and ~38% at ~120K here, with prefill, VRAM and acceptance unchanged. It is part of vLLM's compile cache key, so the first boot after enabling it recompiles once (~3.5 min).
-- Sampling is the checkpoint's own (`generation_config.json`: temperature 1.0, top_p 0.95, top_k 20) with no override in the served config; every other sampler setting is the vLLM default (min_p 0.0, repetition_penalty 1.0, presence/frequency penalty 0.0).
 
 ## Long-context refactor benchmark
 

@@ -2,9 +2,9 @@
 
 Updated: 2026-11-27 · [methodology](../../methodology.md)
 
-`Swift-1.5-INT4`, the Swift-1.5 fine-tune of Qwen3.8-27B (`qwen35` dense hybrid SSM + attention - only every 4th layer carries full attention, `full_attention_interval=4` - native ctx 262144, embedded MTP head). Dense, not a MoE, so no expert split applies. Served on the same [syv-ai/HyperQwen](https://github.com/syv-ai/HyperQwen) vLLM container (vLLM 0.32.0) as the base model. The served build is `Swift-1.5-INT4-fast`: the port's int8 heads requantized to the same int4-GPTQ `lm_head` and draft head the base build runs, which brings the profile inside the rig's VRAM budget (the step the port skipped - experiment 6 of the port study). Model card: [ukisai/Swift-1.5-Qwen3.8-27b-INT4](https://huggingface.co/ukisai/Swift-1.5-Qwen3.8-27b-INT4). The base `W4A16-AutoRound-fast` quant is a separate model: [qwen38-27b.md](qwen38-27b.md).
+`Swift-1.5-INT4`, the Swift-1.5 fine-tune of Qwen3.8-27B, served as `Swift-1.5-INT4-fast` on the [syv-ai/HyperQwen](https://github.com/syv-ai/HyperQwen) vLLM container. Model card: [ukisai/Swift-1.5-Qwen3.8-27b-INT4](https://huggingface.co/ukisai/Swift-1.5-Qwen3.8-27b-INT4). The base `W4A16-AutoRound-fast` quant is a separate model: [qwen38-27b.md](qwen38-27b.md).
 
-Fine-tune port study (checkpoint preparation, not engine tuning): [../../experiments/qwen38-27b-swift-1.5-int4.md](../../experiments/qwen38-27b-swift-1.5-int4.md). Rig and setup: [../../rig2-3090.md](../../rig2-3090.md).
+Rig and setup: [../../rig2-3090.md](../../rig2-3090.md).
 
 ## Recommended configs
 
@@ -43,18 +43,6 @@ All rows are served with `INT8_ACT=int8`.
     #      EXTRA_ARGS=--kv-cache-memory=5300000000
     #      INT8_ACT=int8  KVARN_FP16_DEQUANT=1  EMBED_UVA=1
     # sampling (model default, from generation_config.json): temperature 1.0, top_p 0.95, top_k 20
-
-## Notes
-
-- Both profiles pin the KV pool by bytes (`EXTRA_ARGS=--kv-cache-memory=...`) rather than auto-sizing, which floats with free desktop memory.
-- Both profiles run `EMBED_UVA=1`, which keeps the quantized embedding in pinned host RAM and frees ~1.1 GiB of card memory at no decode cost; that is what pays for the larger pools - the deployed int8 pool needs 6.8 GB to boot at 167936.
-- `CTX=long` needs `MAX_SEQS=4`: at the default 8 the 4-draft spec buffers push the pool below 167936 and the engine refuses to boot.
-- The KVarN profile serves the model's native 262144; vLLM refuses 290000 unless `VLLM_ALLOW_LONG_MAX_MODEL_LEN=1` (risks NaN beyond native RoPE).
-- vLLM's automatic prefix caching is ON by default in these profiles - the image's `PREFIX_CACHE` env only *adds* `--enable-prefix-caching` (with `--mamba-cache-mode align`), it cannot turn caching off; use `--no-enable-prefix-caching` in `EXTRA_ARGS` for that, as the timing rows do.
-- `PREFIX_CACHE=1` with `MTP + CTX=huge` corrupts `prompt_logprobs` only (ordinary generation is unaffected).
-- The KVarN profile runs `KVARN_FP16_DEQUANT=1`, which lifts long-context split-K decode by ~34% at ~60K and ~53% at ~120K here, with prefill, VRAM and acceptance unchanged. It is part of vLLM's compile cache key, so the first boot after enabling it recompiles once (~3.5 min).
-- Both profiles serve the int4-GPTQ head pair the base build runs (`lm_head` and the draft head, from a calibration pass over the fine-tune's own hidden states; the MTP module stays int8), so the deployed 167936 profile reads 20674 MiB peak at the standard 10k row, well inside the 22 GB budget. The requant also reads ~5% more decode at both ends, prefill flat.
-- Sampling is the checkpoint's own (`generation_config.json`: temperature 1.0, top_p 0.95, top_k 20) with no override in the served config; every other sampler setting is the vLLM default (min_p 0.0, repetition_penalty 1.0, presence/frequency penalty 0.0).
 
 ## Long-context refactor benchmark
 

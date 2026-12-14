@@ -7,34 +7,25 @@ Benchmark reports for running local LLMs on two consumer GPUs, using three build
 - **Rig 1:** RTX 3060 12GB + i7-12700, 128 GB RAM; gpu-unlock [loaded at boot](https://github.com/Zagitta/gpu-unlock) since 2026-11-06 - hardware and build info in [rig1-3060.md](rig1-3060.md)
 - **Rig 2:** RTX 3090 24GB + Ryzen 7 5700X, 32 GB RAM; GA102 FP/BF16 issue rate unlocked at boot with [gpu-unlock](https://github.com/Zagitta/gpu-unlock) - hardware and build info in [rig2-3090.md](rig2-3090.md)
 
-Rig 1 was first benchmarked 2026-09-10; the engines used on each rig are listed below. Measurement methodology: [methodology.md](methodology.md); per-engine flags: [engine-notes/](engine-notes/). Known issues and gotchas: [issues.md](issues.md). Timing rows add `temperature: 0` only; quality suites keep their recommended/config sampling.
+Rig 1 was first benchmarked 2026-09-10; the engines used on each rig are listed below. Measurement methodology: [methodology.md](methodology.md). Timing rows add `temperature: 0` only; quality suites keep their recommended/config sampling.
 
 ## Inference engines
 
-- **vLLM** ([syv-ai/HyperQwen](https://github.com/syv-ai/HyperQwen)) - a vLLM container stack running MTP with three KV modes: int8 read by the pth-flash-attn kernel (`PTH_FA=1`), fp8 on FlashInfer, and KVarN 4/2-bit, all with pinned pools (Rig 2). Flags: [engine-notes/vllm.md](engine-notes/vllm.md).
-- **llama.cpp** ([ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp)) - upstream stock builds (Rig 1, Rig 2). Flags/defaults: [engine-notes/upstream-stock.md](engine-notes/upstream-stock.md).
-- **ik-llama.cpp** ([ikawrakow/ik_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp), Rig 1) - Ilya Kawrakow's performance fork of llama.cpp. Flag syntax: [engine-notes/ik-llama.md](engine-notes/ik-llama.md).
-- **llama.cpp (moe-cache fork)** ([GenerelSchwerz/llama.cpp](https://github.com/GenerelSchwerz/llama.cpp), branch `moe-cache`, both rigs) - a llama.cpp fork adding a dynamic CUDA expert cache (`--moe-expert-cache-size`; no profile/trace step needed) and an opt-in generic hybrid CPU/GPU executor (`--moe-hybrid`) with model-bound expert profiles; while the cache is enabled it overrides `-ncmoe` placement. Flags and the `--experimental-logs` validation recipe: [engine-notes/moe-cache-fork.md](engine-notes/moe-cache-fork.md).
-- **Strata** ([Niko1221/Strata](https://github.com/Niko1221/Strata), Rig 1, Rig 2) - a llama.cpp-derived engine that runs Qwen3.8-Flash-Next and Qwen4-35B-A3B from a *pack* (expert rows indexed on the SSD, all experts pinned in host RAM, an adaptive VRAM expert cache) behind its own OpenAI/Anthropic API server. The two families run on different engine components: the Flash-Next tree and a `q4_lite`-geometry shape engine for Qwen4. Not a `llama-server` build: its rows are measured through Strata's own `/v1/chat/completions` route with a chat template always applied, so they are not directly comparable with the llama.cpp rows above. Flags, the KV modes and the llama.cpp flag mapping: [engine-notes/strata.md](engine-notes/strata.md).
-- **Speedy** ([DevDock-AI/Speedy](https://github.com/DevDock-AI/Speedy), Rig 1) - a measured fork of Strata with built-in production defaults, an MTP drafter and the same pack/API surface. Flags and quirks: [engine-notes/speedy.md](engine-notes/speedy.md); recommended config and rows: [models/rig1-3060/qwen38-flash-next.md](models/rig1-3060/qwen38-flash-next.md).
+- **llama.cpp** - [upstream](https://github.com/ggml-org/llama.cpp), its performance fork [ik-llama.cpp](https://github.com/ikawrakow/ik_llama.cpp) and the [moe-cache fork](https://github.com/GenerelSchwerz/llama.cpp) (branch `moe-cache`). Both rigs.
+- **vLLM** - the [syv-ai/HyperQwen](https://github.com/syv-ai/HyperQwen) container stack, for the Qwen3.8-27B W4A16 and Swift-1.5-INT4 quants. Rig 2.
+- **Strata** - [Niko1221/Strata](https://github.com/Niko1221/Strata), for Qwen3.8-Flash-Next and Qwen4-35B-A3B. Both rigs. Not a `llama-server` build: its rows go through Strata's own `/v1/chat/completions` route with a chat template applied, so they are not directly comparable with the llama.cpp rows.
+- **Speedy** - [DevDock-AI/Speedy](https://github.com/DevDock-AI/Speedy), the tuned Strata fork with the same pack/API surface. Rig 1.
 
-Current per-rig engine pins (build ids with dates) live on the rig pages: [rig1-3060.md](rig1-3060.md), [rig2-3090.md](rig2-3090.md).
-
-The llama.cpp builds support MTP speculative decode; Strata and Speedy have their own MTP. Timings are read from the `llama-server` response `timings` (or its request log) for llama.cpp, from the same `timings` fields for Strata and Speedy, and vLLM's Prometheus metrics for vLLM. `llama-bench` is not used.
+Timings are read from the `llama-server` response `timings` (or its request log), from the same `timings` fields on Strata and Speedy, and from vLLM's Prometheus metrics on vLLM. `llama-bench` is not used.
 
 ## Contents
 
-- [methodology.md](methodology.md) - measurement methods, memory measurement, VRAM headroom (per-model), caveats
-- [tuning.md](tuning.md) - tuning procedure: common vs engine/fork-specific knobs, sweep order, rules of thumb
-- [engine-notes/](engine-notes/) - per-engine notes (flags, features, quirks), one file per engine
-- [test-prompts.md](test-prompts.md) - the actual prompt texts used for timing runs (a ~10k opencode session-context timing prompt; ~60K and ~120K long-context refactor prompts)
-- [rig1-3060.md](rig1-3060.md) - Rig 1 hardware and build info
-- [rig2-3090.md](rig2-3090.md) - Rig 2 hardware and build info
-- [issues.md](issues.md) - engine and tool-level issues found during testing
-- [models/_template.md](models/_template.md) - template for the model cards (recommended configs, per-config commands, notes, long-context table)
-- [models/rig1-3060/](models/rig1-3060/) - Rig 1 model pages (recommended configs per model)
-- [models/rig2-3090/](models/rig2-3090/) - Rig 2 model pages (recommended configs per model)
-- [experiments/](experiments/) - transferability studies of low-level inference knobs (engine/arch-specific tuning evaluated against the recommended stacks)
+- [methodology.md](methodology.md) - measurement methods, memory measurement, VRAM headroom, caveats
+- [test-prompts.md](test-prompts.md) - the prompt texts used for timing runs (a ~10k opencode session-context prompt; ~60K and ~120K long-context refactor prompts)
+- [rig1-3060.md](rig1-3060.md) - Rig 1 hardware and engines
+- [rig2-3090.md](rig2-3090.md) - Rig 2 hardware and engines
+- [models/rig1-3060/](models/rig1-3060/) - Rig 1 model pages (recommended configs and rows)
+- [models/rig2-3090/](models/rig2-3090/) - Rig 2 model pages (recommended configs and rows)
 - [benchmarks/shoko-logs/](benchmarks/shoko-logs/) - agentic coding benchmark (reproduce the Shoko-WebUI logs-page rewrite — server-side search + infinite-scroll pagination, DSL pass-through, reconnect recovery, cancellation/failure handling — and log download, against a backend API the model must discover itself in a sibling ShokoServer checkout)
 - [benchmarks/crucible/](benchmarks/crucible/) - capability benchmark (Crucible LLM: long-context retrieval, reasoning, structured output)
 
@@ -44,19 +35,19 @@ Each model page carries its current measured rows.
 
 Headline tables list only usable configs (full context, no rejected/OOM setups); all current tested quants are on the model pages ([Contents](#contents) above). YaRN-extended rows raise context past the native window; each row names its engine.
 
-| Model | Quant | Engine | Full-ctx support | Prefill t/s | Decode t/s |
+| Model | Quant | Engine | ctx | Prefill t/s | Decode t/s |
 | --- | --- | --- | --- | --- | --- |
-| Qwen3.8-Flash-Next | UD-IQ4_XS + tuned MTP | Strata | 262144 | 1328 | **59.2** |
-| Qwen4-35B-A3B | UD-Q4_K_XL + MTP, Q8_0 PLE | Strata | 524288 | 2260 | **87.6** |
-| Qwen4-35B-A3B | UD-Q6_K_XL + MTP, Q8_0 PLE | Strata | 524288 | 2067 | **86.5** |
-| Qwen4-35B-A3B | UD-Q6_K_XL + MTP v1.1, Q8_0 PLE | Speedy 0.7.2 | 524288 | 2190 | **87.6** |
+| Qwen3.8-Flash-Next | UD-IQ4_XS + MTP | Strata | 262144 | 1320 | **55.6** |
+| Qwen4-35B-A3B | UD-Q4_K_XL + MTP, Q8_0 PLE | Strata | 524288 | 2280 | **90.1** |
+| Qwen4-35B-A3B | UD-Q6_K_XL + MTP, Q8_0 PLE | Strata | 524288 | 2089 | **77.2** |
+| Qwen4-35B-A3B | UD-Q6_K_XL + MTP, Q8_0 PLE | Speedy | 524288 | 2110 | **66.1** |
 | Gemma4-26B-A4B | Q4_K_M | moe-cache fork | 32768 | 1268 | **78.6** |
 
-All rows here are measured on the 10k opencode session prompt ([test-prompts.md](test-prompts.md)) on the current engine pins (rig pages). The Gemma4 row is a chat-tuned config - not useful for coding on Rig 1. The UD-IQ4_XS row uses the tuned coding MTP drafter (`rt-tuned`, English draft vocabulary).
+All rows here are measured on the 10k opencode session prompt ([test-prompts.md](test-prompts.md)) across the rows as measured. The Gemma4 row is a chat-tuned config - not useful for coding on Rig 1. The UD-IQ4_XS row uses the tuned coding MTP drafter (`rt-tuned`, English draft vocabulary).
 
 ## Rig 2 results
 
-Headline tables list only usable configs (full context, no rejected/OOM setups); all current tested quants are on the model pages ([Contents](#contents) above). YaRN-extended rows raise context past the native window. llama.cpp rows use q8_0 KV under the 22 GB cap; vLLM rows pin their KV pool by bytes to stay under the cap. vLLM rows also run MTP spec decode, so decode moves with the run's draft acceptance ([engine-notes/vllm.md](engine-notes/vllm.md)) - sub-15% decode differences between two vLLM rows are not significant; each row names its engine.
+Headline tables list only usable configs (full context, no rejected/OOM setups); all current tested quants are on the model pages ([Contents](#contents) above). YaRN-extended rows raise context past the native window. llama.cpp rows use q8_0 KV under the 22 GB cap; vLLM rows pin their KV pool by bytes to stay under the cap. vLLM rows also run MTP spec decode, so decode moves with the run's draft acceptance  - sub-15% decode differences between two vLLM rows are not significant; each row names its engine.
 
 | Model | Quant | Engine | ctx | Prefill t/s | Decode t/s |
 | --- | --- | --- | --- | --- | --- |
@@ -64,9 +55,9 @@ Headline tables list only usable configs (full context, no rejected/OOM setups);
 | Qwen3.8-27B | W4A16-AutoRound-fast | vLLM | 262144 | 1705 | **88.1** |
 | Swift-1.5-Qwen3.8-27B | Swift-1.5-INT4-fast | vLLM | 167936 | 1741 | **115.1** |
 | Swift-1.5-Qwen3.8-27B | Swift-1.5-INT4-fast | vLLM | 262144 | 1703 | **90.8** |
-| Qwen4-35B-A3B | UD-Q6_K_XL + MTP, Q8_0 PLE | Strata | 524288 | 4969 | **214.1** |
+| Qwen4-35B-A3B | UD-Q6_K_XL + MTP, Q8_0 PLE | Strata | 524288 | 5109 | **198.8** |
 
-All rows here are measured on the 10k opencode session prompt ([test-prompts.md](test-prompts.md)) on the current engine pins (rig pages). The Strata Qwen4 row runs under the same 22 GB ± 250 MB cap as the rest (`--vram-reserve-mib 2176`; 21,856 MiB peak); its 250 W served-entry numbers are not recorded.
+All rows here are measured on the 10k opencode session prompt ([test-prompts.md](test-prompts.md)) across the rows as measured. The Strata Qwen4 row runs under the same 22 GB ± 250 MB cap as the rest (`--vram-reserve-mib 2176`; 21,920 MiB peak).
 
 ## Coding benchmark (shoko-logs)
 
@@ -92,5 +83,5 @@ External repositories referenced on these pages.
 - [Niko1221/Strata](https://github.com/Niko1221/Strata) - pack-based Qwen3.8-Flash-Next / Qwen4 engine with its own API server (Rig 1, Rig 2)
 - [DevDock-AI/Speedy](https://github.com/DevDock-AI/Speedy) - tuned Strata fork with MTP and production defaults (Rig 1)
 - [syv-ai/HyperQwen](https://github.com/syv-ai/HyperQwen) - vLLM container stack (Rig 2 Qwen3.8-27B W4A16 and Swift-1.5-INT4)
-- [da3dsoul/Qwen3.8-vLLM-KVarN-MTP-Arc-Experiments](https://github.com/da3dsoul/Qwen3.8-vLLM-KVarN-MTP-Arc-Experiments) - source of the long-context refactor prompt and of the tuning experiments tested in [experiments/](experiments/)
+- [da3dsoul/Qwen3.8-vLLM-KVarN-MTP-Arc-Experiments](https://github.com/da3dsoul/Qwen3.8-vLLM-KVarN-MTP-Arc-Experiments) - source of the long-context refactor prompt
 - [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-unlock) - GA102/GA103/GA104/GA106 FP/BF16 issue-rate unlock, used on both rigs

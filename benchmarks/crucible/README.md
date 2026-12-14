@@ -6,7 +6,6 @@ A suite-level benchmark run with [Crucible LLM](https://github.com/MadGoatHaz/cr
 - Latest release at the time of writing: **v0.1.5** (2026-10-12).
 - The only precompiled release asset is `crucible-llm-v0.1.5-linux-x86_64` — **Linux x86_64 only** (no macOS, no aarch64, no musl build). The binary is **not vendored** in this repo; build or download it separately.
 - Timed-inference methodology: [methodology.md](../../methodology.md).
-- Known issues and gotchas: [issues.md](../../issues.md).
 
 ## Engines
 

@@ -1,18 +1,16 @@
 # Qwen4-35B-A3B (Rig 1) - recommended configs
 
-Updated: 2026-12-11 · [methodology](../../methodology.md)
+Updated: 2026-12-14 · [methodology](../../methodology.md)
 
 `UD-Q4_K_XL` (`qwen4exp_q4_lite`, native ctx 1,048,576, MTP). Model card: [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) (`UD-Q4_K_XL`, 2 shards). The PLE table is served from the same repo's `engram/` folder, `Qwen4-35B-A3B-engram-Q8_0.gguf` (21,760,487,616 B, locked in host RAM at 20.3 GiB); a table-only GGUF needs no other change - the row format is read from the file.
-
-`Qwen4-35B-A3B` (35B total = 3B active compute + 20B n-gram embedding (PLE) + 2B MTP; 40 layers = 10 x (3 x (Gated DeltaNet -> MoE) -> 1 x (Qwen Sparse Attention -> MoE)), 256 experts, 8 routed + 1 shared per token). Strata serves this architecture from a separate `q4_lite` shape engine (`strata-q4-lite` 0.1.77 on app 0.2.29), not the Flash-Next engine build. Thinking effort `high` (default; `xhigh`/`high`/`low`/`off` supported), card thinking sampling in the config.
 
 ## Recommended configs
 
 | Config | ctx | engine | drafter | prefill t/s | decode t/s | VRAM | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UD-Q4_K_XL | 524288 | Strata | MTP | 2260 | **87.6** | 11355 MiB | `--kv int8`, `--kv-resident 16384`, `--prefill 4096`, CPU vision encoder |
-| UD-Q6_K_XL | 524288 | Strata | MTP | 2067 | **86.5** | 11361 MiB | same flags as UD-Q4_K_XL; slower, Q6_K expert rows |
-| UD-Q6_K_XL | 524288 | Speedy 0.7.2 | MTP v1.1 | 2190 | **87.6** | ~11.5 GiB | same pack, `--prefill auto:8192`, MTP + draft vocab, no `--prompt-cache 0`; pass 1 of a cold engine |
+| UD-Q4_K_XL | 524288 | Strata | MTP | 2280 | **90.1** | ~11.6 GiB | `--kv int8`, `--kv-resident 16384`, `--prefill 4096`, CPU vision encoder |
+| UD-Q6_K_XL | 524288 | Strata | MTP | 2089 | **77.2** | ~11.6 GiB | same flags as UD-Q4_K_XL; slower, Q6_K expert rows |
+| UD-Q6_K_XL | 524288 | Speedy | MTP v1.1 | 2110 | **66.1** | ~11.5 GiB | same pack, `--prefill auto:8192`, MTP + draft vocab; route prior off (accuracy over speed) |
 
 ## Configs
 
@@ -52,9 +50,9 @@ Entry env: `STRATA_KEEP_EMPTY_TURNS=1`. `<engine>` is the shape engine's `curren
 
 `UD-Q6_K_XL` is the same config with `qwen4-35b-a3b-ud-q6_k_xl` in the pack/native/model_name paths and its own `trunk40`; the long-context rows below are its measured numbers.
 
-### UD-Q6_K_XL - Speedy 0.7.2, 524288
+### UD-Q6_K_XL - Speedy, 524288
 
-Same pack and weights as the Strata Q6 config, served by the Speedy 0.7.2 engine (one `strata` binary for every model family) through Speedy's `serve/server.py`:
+Same pack and weights as the Strata Q6 config, served by Speedy (one `strata` binary for every model family) through its `serve/server.py`. The config sets no `STRATA_ROUTE_PRIOR`, so the Qwen4 route prior is **off** — accuracy over speed, upstream #64. `STRATA_ROUTE_PRIOR=1.5` trades some accuracy for a faster decode:
 
     {
       "exe": "<engine>/strata",
@@ -86,23 +84,15 @@ Same pack and weights as the Strata Q6 config, served by the Speedy 0.7.2 engine
               "STRATA_PF_FUSED": "1", "STRATA_PF_FUSED_KQD": "1"}
     }
 
-Entry env: `STRATA_KEEP_EMPTY_TURNS=1`, `STRATA_UPDATE_CHECK=0`. `drafting` must be `mtp` — the serve layer strips `--mtp` when it reads `"drafting": "off"`, which is what a copied Strata config says. The MTP head (`qwen4-1207-ft`, drafter v1.1) is a HF download (`DevDock-AI/Qwen4-35B-A3B-Speedy-MTP`, rev `e4644e45`): `dense.bin`, `experts.bin`, `draft-vocab-q4-tok-latin.bin`, `dense.txt`, `experts.txt`.
-
-Rows above are pass 1 (`cache_n 0`) with prompt caching left on, the same basis as the Strata rows. With `--prompt-cache 0` the serve layer reports prefill at half the engine's own rate (a 10K request logs 2260 t/s in the engine and 1127 t/s in `timings`), so do not mix cache-off rows into this table. Decode tracks draft acceptance and moves ~±10 % between sessions.
-
-## Notes
-
-- The UD-Q4_K_XL trunk needs 22 GiB resident; this card has 12 GB, so the served mode streams it from host RAM. That is the intended config here, not a degraded one.
-- Qwen4 native context is 1,048,576; this deploy serves 524288. Only 16384 KV tokens are resident on the card, the rest streams.
-- The Q8_0 table is resident in host RAM, not on the card: 20.3 GiB locked, loaded in ~1-2 s at start. VRAM is unchanged at ~11.3 GiB.
+Entry env: `STRATA_KEEP_EMPTY_TURNS=1`, `STRATA_UPDATE_CHECK=0`. The MTP head (`qwen4-1207-ft`, drafter v1.1) is a HF download (`DevDock-AI/Qwen4-35B-A3B-Speedy-MTP`, rev `e4644e45`): `dense.bin`, `experts.bin`, `draft-vocab-q4-tok-latin.bin`, `dense.txt`, `experts.txt`.
 
 ## Long-context refactor benchmark
 
 | Config | ctx | engine | drafter | prompt | prefill t/s | decode t/s | VRAM |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UD-Q4_K_XL | 524288 | Strata | MTP | ~60K | 2114 | **84.8** | 11355 MiB |
-| UD-Q4_K_XL | 524288 | Strata | MTP | ~120K | 1961 | **83.9** | 11355 MiB |
-| UD-Q6_K_XL | 524288 | Strata | MTP | ~60K | 1948 | **73.4** | 11361 MiB |
-| UD-Q6_K_XL | 524288 | Strata | MTP | ~120K | 1836 | **71.0** | 11361 MiB |
-| UD-Q6_K_XL | 524288 | Speedy 0.7.2 | MTP v1.1 | ~60K | 2267 | **85.1** | ~11.5 GiB |
-| UD-Q6_K_XL | 524288 | Speedy 0.7.2 | MTP v1.1 | ~120K | 2158 | **80.4** | ~11.5 GiB |
+| UD-Q4_K_XL | 524288 | Strata | MTP | ~60K | 2114 | **87.2** | ~11.6 GiB |
+| UD-Q4_K_XL | 524288 | Strata | MTP | ~120K | 1984 | **86.2** | ~11.6 GiB |
+| UD-Q6_K_XL | 524288 | Strata | MTP | ~60K | 1946 | **75.0** | ~11.6 GiB |
+| UD-Q6_K_XL | 524288 | Strata | MTP | ~120K | 1840 | **71.8** | ~11.6 GiB |
+| UD-Q6_K_XL | 524288 | Speedy | MTP v1.1 | ~60K | 2249 | **60.9** | ~11.5 GiB |
+| UD-Q6_K_XL | 524288 | Speedy | MTP v1.1 | ~120K | 2148 | **59.1** | ~11.5 GiB |
