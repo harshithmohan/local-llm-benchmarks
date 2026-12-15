@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B (Rig 2) - recommended configs
 
-Updated: 2026-12-14 · [methodology](../../methodology.md)
+Updated: 2026-12-15 · [methodology](../../methodology.md)
 
 `UD-Q6_K_XL` (`qwen4exp_q4_lite`, native ctx 1,048,576, MTP). Model card: [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) (`UD-Q6_K_XL`, 2 shards). The PLE table is served from the same repo's `engram/` folder, `Qwen4-35B-A3B-engram-Q8_0.gguf` (21,760,487,616 B), read straight from the file on this host.
 
@@ -24,7 +24,8 @@ Updated: 2026-12-14 · [methodology](../../methodology.md)
                "--expert-profile", "<data>/models/expert-profile-40x256.bin",
                "--expert-cache", "auto", "--prefill", "4096", "--vram-reserve-mib", "2176",
                "--kv", "int8", "--spec", "2",
-               "--max-context", "524288", "--kv-resident", "16384", "--vision"],
+               "--max-context", "524288", "--kv-resident", "16384",
+               "--conversation-cache-mib", "2048", "--vision"],
       "cwd": "<engine>",
       "lib_dirs": ["<engine>"],
       "tokenizer": "<data>/packs/qwen4-35b-a3b-ud-q6_k_xl/tokenizer",
