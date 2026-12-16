@@ -1,14 +1,15 @@
 # Qwen4-35B-A3B (Rig 2) - recommended configs
 
-Updated: 2026-12-15 · [methodology](../../methodology.md)
+Updated: 2026-12-16 · [methodology](../../methodology.md)
 
-`UD-Q6_K_XL` (`qwen4exp_q4_lite`, native ctx 1,048,576, MTP). Model card: [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) (`UD-Q6_K_XL`, 2 shards). The PLE table is served from the same repo's `engram/` folder, `Qwen4-35B-A3B-engram-Q8_0.gguf` (21,760,487,616 B), read straight from the file on this host.
+Two serving stacks: `UD-Q6_K_XL` (`qwen4exp_q4_lite`, native ctx 1,048,576, MTP) on [Strata](https://github.com/Niko1221/Strata), and `Qwen4-35B-A3B-HyperQwen` (`modelopt_mixed`, MTP) on the [syv-ai/HyperQwen](https://github.com/syv-ai/HyperQwen) vLLM container. UD-Q6_K_XL model card: [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) (`UD-Q6_K_XL`, 2 shards); PLE table from the same repo's `engram/` folder, `Qwen4-35B-A3B-engram-Q8_0.gguf` (21,760,487,616 B), read straight from the file on this host. HyperQwen checkpoint: [syvai/Qwen4-35B-A3B-HyperQwen](https://huggingface.co/syvai/Qwen4-35B-A3B-HyperQwen) with its vision tower added.
 
 ## Recommended configs
 
 | Config | ctx | engine | drafter | prefill t/s | decode t/s | VRAM | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | UD-Q6_K_XL | 524288 | Strata | MTP | 5109 | **198.8** | 21920 MiB | `--kv int8`, `--kv-resident 16384`, `--prefill 4096`, `--vram-reserve-mib 2176`, CPU vision encoder |
+| Qwen4-35B-A3B-HyperQwen | 262144 | vLLM | MTP | 6163 | **314.7** | 22170 MiB | `MODE=mtp`, `HOST_KV=3`, `MML=262144`, `KVM=650000000`, fp8 KV, `LOW_RAM=1`; prefix caching; vision tower CPU-offloaded (`--cpu-offload-gb 1 --cpu-offload-params visual`) |
 
 ## Configs
 
@@ -51,9 +52,32 @@ Updated: 2026-12-15 · [methodology](../../methodology.md)
 
 Shard 1 (`-00001-of-00002.gguf`) is used only by the vision block and is not substituted for the text native.
 
+### Qwen4-35B-A3B-HyperQwen - vLLM MTP, 262144, vision tower on CPU
+
+    docker run --gpus all --ipc host \
+      --env-file <env> \
+      -e HOME=/cache \
+      -v <models>:/models \
+      -v <cache>:/cache \
+      ghcr.io/syv-ai/hyperqwen-qwen4:latest serve \
+      --max-num-batched-tokens 2048 \
+      --enable-prefix-caching \
+      --cpu-offload-gb 1 \
+      --cpu-offload-params visual \
+      --override-generation-config '{"temperature": 1.0, "top_p": 0.95, "top_k": 20, "min_p": 0.0, "presence_penalty": 0.0, "repetition_penalty": 1.0}'
+
+    # env: MODE=mtp  MODEL=/models/Qwen4-35B-A3B-HyperQwen-vision
+    #      HOST_KV=3  MML=262144  KVM=650000000  LOW_RAM=1
+    #      VISION=1  VISION_IMAGES=1
+    # sampling (model default, pinned explicitly): temperature 1.0, top_p 0.95, top_k 20
+
+`MODEL` is the HyperQwen checkpoint with its vision tower added, under `<models>`; `<cache>` is the `/cache` mount. `HOST_KV=3` and `KVM=650000000` size the 262144-token KV split between host and card; `LOW_RAM=1` enables engram disk offload; `--cpu-offload-gb 1 --cpu-offload-params visual` keeps the 0.83 GiB vision tower in host RAM.
+
 ## Long-context refactor benchmark
 
 | Config | ctx | engine | drafter | prompt | prefill t/s | decode t/s | VRAM |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | UD-Q6_K_XL | 524288 | Strata | MTP | ~60K | 4952 | **166.2** | 21920 MiB |
 | UD-Q6_K_XL | 524288 | Strata | MTP | ~120K | 4658 | **163.0** | 21920 MiB |
+| Qwen4-35B-A3B-HyperQwen | 262144 | vLLM | MTP | ~60K | 6509 | **318.0** | 22202 MiB |
+| Qwen4-35B-A3B-HyperQwen | 262144 | vLLM | MTP | ~120K | 5960 | **395.3** | 22270 MiB |
