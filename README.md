@@ -51,10 +51,10 @@ Headline tables list only usable configs (full context, no rejected/OOM setups);
 
 | Model | Quant | Engine | ctx | Prefill t/s | Decode t/s |
 | --- | --- | --- | --- | --- | --- |
-| Qwen3.8-27B | W4A16-AutoRound-fast | vLLM | 167936 | 1769 | **131.8** |
-| Qwen3.8-27B | W4A16-AutoRound-fast | vLLM | 262144 | 1705 | **88.1** |
-| Swift-1.5-Qwen3.8-27B | Swift-1.5-INT4-fast | vLLM | 167936 | 1741 | **115.1** |
-| Swift-1.5-Qwen3.8-27B | Swift-1.5-INT4-fast | vLLM | 262144 | 1703 | **90.8** |
+| Qwen3.8-27B | W4A16-AutoRound-fast | vLLM | 167936 | 2704 | **148.7** |
+| Qwen3.8-27B | W4A16-AutoRound-fast | vLLM | 262144 | 2640 | **101.0** |
+| Swift-1.5-Qwen3.8-27B | Swift-1.5-INT4-fast | vLLM | 167936 | 2775 | **142.8** |
+| Swift-1.5-Qwen3.8-27B | Swift-1.5-INT4-fast | vLLM | 262144 | 2461 | **108.3** |
 | Qwen4-35B-A3B | UD-Q6_K_XL + MTP, Q8_0 PLE | Strata | 524288 | 5109 | **198.8** |
 
 All rows here are measured on the 10k opencode session prompt ([test-prompts.md](test-prompts.md)) across the rows as measured. The Strata Qwen4 row runs under the same 22 GB ± 250 MB cap as the rest (`--vram-reserve-mib 2176`; 21,920 MiB peak).

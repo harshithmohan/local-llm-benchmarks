@@ -1,6 +1,6 @@
 # Qwen3.8-27B (Rig 2) - recommended configs
 
-Updated: 2026-11-27 · [methodology](../../methodology.md)
+Updated: 2026-12-16 · [methodology](../../methodology.md)
 
 `W4A16-AutoRound-fast` of Qwen3.8-27B, served on the [syv-ai/HyperQwen](https://github.com/syv-ai/HyperQwen) vLLM container. Model card: [dbirks/Qwen3.8-27B-W4A16-AutoRound](https://huggingface.co/dbirks/Qwen3.8-27B-W4A16-AutoRound). The Swift-1.5 fine-tune is a separate model: [swift-qwen38-27b.md](swift-qwen38-27b.md).
 
@@ -12,8 +12,8 @@ Two contexts: int8 KV at 167936 read by the pth-flash-attn kernel (4 chained MTP
 
 | Config | ctx | engine | drafter | prefill t/s | decode t/s | VRAM | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| W4A16-AutoRound-fast | 167936 | vLLM | on | 1769 | **131.8** | 21216 MiB | `PTH_FA=1` int8 KV on the pth-flash-attn kernel; 4 drafts, `MAX_SEQS=4`; pool pinned 6.8 GB (173,207 tokens); `EMBED_UVA=1`; accept 61.1% |
-| W4A16-AutoRound-fast | 262144 | vLLM | on | 1705 | **88.1** | 22018 MiB | KVarN k4v2 KV, 3 drafts; pool pinned 5.3 GB; `KVARN_FP16_DEQUANT=1`; `EMBED_UVA=1`; accept 50.1% |
+| W4A16-AutoRound-fast | 167936 | vLLM | on | 2704 | **148.7** | 20722 MiB | `PTH_FA=1` int8 KV on the pth-flash-attn kernel; 4 drafts, `MAX_SEQS=4`; pool pinned 6.8 GB (173,207 tokens); `EMBED_UVA=1` |
+| W4A16-AutoRound-fast | 262144 | vLLM | on | 2640 | **101.0** | 21512 MiB | KVarN k4v2 KV, 3 drafts; pool pinned 5.3 GB; `KVARN_FP16_DEQUANT=1`; `EMBED_UVA=1` |
 
 All rows are served with `INT8_ACT=int8`.
 
@@ -48,7 +48,7 @@ All rows are served with `INT8_ACT=int8`.
 
 | Config | ctx | engine | drafter | prompt | prefill t/s | decode t/s | VRAM | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| W4A16-AutoRound-fast | 167936 | vLLM | on | ~60K | 1287 | **131.9** | 21216 MiB | `PTH_FA=1` int8 KV; accept 78.0% |
-| W4A16-AutoRound-fast | 167936 | vLLM | on | ~120K | 978 | **71.0** | 21216 MiB | `PTH_FA=1` int8 KV; accept 40.5% |
-| W4A16-AutoRound-fast | 262144 | vLLM | on | ~60K | 1307 | **73.8** | 22018 MiB | KVarN k4v2 KV; accept 64.2% |
-| W4A16-AutoRound-fast | 262144 | vLLM | on | ~120K | 1013 | **45.4** | 22018 MiB | KVarN k4v2 KV; accept 48.6% |
+| W4A16-AutoRound-fast | 167936 | vLLM | on | ~60K | 2029 | **104.0** | 20722 MiB | `PTH_FA=1` int8 KV |
+| W4A16-AutoRound-fast | 167936 | vLLM | on | ~120K | 1499 | **117.4** | 20722 MiB | `PTH_FA=1` int8 KV |
+| W4A16-AutoRound-fast | 262144 | vLLM | on | ~60K | 1875 | **75.1** | 21512 MiB | KVarN k4v2 KV |
+| W4A16-AutoRound-fast | 262144 | vLLM | on | ~120K | 1497 | **55.6** | 21512 MiB | KVarN k4v2 KV |
