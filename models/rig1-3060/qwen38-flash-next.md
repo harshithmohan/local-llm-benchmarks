@@ -1,6 +1,6 @@
 # Qwen3.8-Flash-Next (Rig 1) - recommended configs
 
-Updated: 2026-12-14 · [methodology](../../methodology.md)
+Updated: 2026-12-16 · [methodology](../../methodology.md)
 
 Strata with the tuned MTP drafter is the recommended build for the served UD-IQ4_XS; Speedy with the same tuned MTP drafter serves the same 4-bit UD-IQ4_XS weights, measured as a slower alternative.
 
@@ -10,7 +10,7 @@ Strata with the tuned MTP drafter is the recommended build for the served UD-IQ4
 
 | Config | ctx | engine | drafter | prefill t/s | decode t/s | VRAM | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UD-IQ4_XS | 262144 | Strata | MTP | 1320 | **55.6** | 11088 MiB | `--kv int8`, tuned `rt-tuned` drafter, CPU vision encoder |
+| UD-IQ4_XS | 262144 | Strata | MTP | 1340 | **52.7** | 11117 MiB | `--kv int8`, tuned `rt-tuned` drafter, CPU vision encoder |
 | UD-IQ4_XS | 262144 | Speedy | MTP | 1023 | **48.1** | 11337 MiB | `--kv int8`, tuned `rt-tuned` drafter, CPU vision encoder, `--kv-resident 20480` |
 
 ## Configs
@@ -81,7 +81,7 @@ Entry env: `STRATA_KEEP_EMPTY_TURNS=1`. Config JSON `env`: `STRATA_ROUTE_TAIL_SK
 
 | Config | ctx | engine | drafter | prompt | prefill t/s | decode t/s | VRAM |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UD-IQ4_XS | 262144 | Strata | MTP | ~60K | 1283 | **61.6** | 11088 MiB |
+| UD-IQ4_XS | 262144 | Strata | MTP | ~60K | 1292 | **57.3** | 11117 MiB |
 | UD-IQ4_XS | 262144 | Speedy | MTP | ~60K | 1133 | **50.5** | 11337 MiB |
-| UD-IQ4_XS | 262144 | Strata | MTP | ~120K | 1224 | **55.3** | 11088 MiB |
+| UD-IQ4_XS | 262144 | Strata | MTP | ~120K | 1233 | **56.2** | 11117 MiB |
 | UD-IQ4_XS | 262144 | Speedy | MTP | ~120K | 1124 | **52.9** | 11337 MiB |

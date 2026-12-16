@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B (Rig 1) - recommended configs
 
-Updated: 2026-12-14 · [methodology](../../methodology.md)
+Updated: 2026-12-16 · [methodology](../../methodology.md)
 
 `UD-Q4_K_XL` (`qwen4exp_q4_lite`, native ctx 1,048,576, MTP). Model card: [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) (`UD-Q4_K_XL`, 2 shards). The PLE table is served from the same repo's `engram/` folder, `Qwen4-35B-A3B-engram-Q8_0.gguf` (21,760,487,616 B, locked in host RAM at 20.3 GiB); a table-only GGUF needs no other change - the row format is read from the file.
 
@@ -8,8 +8,8 @@ Updated: 2026-12-14 · [methodology](../../methodology.md)
 
 | Config | ctx | engine | drafter | prefill t/s | decode t/s | VRAM | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UD-Q4_K_XL | 524288 | Strata | MTP | 2280 | **90.1** | ~11.6 GiB | `--kv int8`, `--kv-resident 16384`, `--prefill 4096`, CPU vision encoder |
-| UD-Q6_K_XL | 524288 | Strata | MTP | 2089 | **77.2** | ~11.6 GiB | same flags as UD-Q4_K_XL; slower, Q6_K expert rows |
+| UD-Q4_K_XL | 524288 | Strata | MTP | 2328 | **87.3** | ~11.1 GiB | `--kv int8`, `--kv-resident 16384`, `--prefill 4096`, CPU vision encoder |
+| UD-Q6_K_XL | 524288 | Strata | MTP | 2140 | **78.0** | ~11.1 GiB | same flags as UD-Q4_K_XL; slower, Q6_K expert rows |
 | UD-Q6_K_XL | 524288 | Speedy | MTP v1.1 | 2110 | **66.1** | ~11.5 GiB | same pack, `--prefill auto:8192`, MTP + draft vocab; route prior off (accuracy over speed) |
 
 ## Configs
@@ -90,9 +90,9 @@ Entry env: `STRATA_KEEP_EMPTY_TURNS=1`, `STRATA_UPDATE_CHECK=0`. The MTP head (`
 
 | Config | ctx | engine | drafter | prompt | prefill t/s | decode t/s | VRAM |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UD-Q4_K_XL | 524288 | Strata | MTP | ~60K | 2114 | **87.2** | ~11.6 GiB |
-| UD-Q4_K_XL | 524288 | Strata | MTP | ~120K | 1984 | **86.2** | ~11.6 GiB |
-| UD-Q6_K_XL | 524288 | Strata | MTP | ~60K | 1946 | **75.0** | ~11.6 GiB |
-| UD-Q6_K_XL | 524288 | Strata | MTP | ~120K | 1840 | **71.8** | ~11.6 GiB |
+| UD-Q4_K_XL | 524288 | Strata | MTP | ~60K | 2169 | **94.2** | ~11.1 GiB |
+| UD-Q4_K_XL | 524288 | Strata | MTP | ~120K | 2036 | **89.5** | ~11.1 GiB |
+| UD-Q6_K_XL | 524288 | Strata | MTP | ~60K | 2002 | **74.8** | ~11.1 GiB |
+| UD-Q6_K_XL | 524288 | Strata | MTP | ~120K | 1889 | **72.9** | ~11.1 GiB |
 | UD-Q6_K_XL | 524288 | Speedy | MTP v1.1 | ~60K | 2249 | **60.9** | ~11.5 GiB |
 | UD-Q6_K_XL | 524288 | Speedy | MTP v1.1 | ~120K | 2148 | **59.1** | ~11.5 GiB |
