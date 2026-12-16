@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B (Rig 2) - recommended configs
 
-Updated: 2026-12-16 · [methodology](../../methodology.md)
+Updated: 2026-12-17 · [methodology](../../methodology.md)
 
 Two serving stacks: `UD-Q6_K_XL` (`qwen4exp_q4_lite`, native ctx 1,048,576, MTP) on [Strata](https://github.com/Niko1221/Strata), and `Qwen4-35B-A3B-HyperQwen` (`modelopt_mixed`, MTP) on the [syv-ai/HyperQwen](https://github.com/syv-ai/HyperQwen) vLLM container. UD-Q6_K_XL model card: [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) (`UD-Q6_K_XL`, 2 shards); PLE table from the same repo's `engram/` folder, `Qwen4-35B-A3B-engram-Q8_0.gguf` (21,760,487,616 B), read straight from the file on this host. HyperQwen checkpoint: [syvai/Qwen4-35B-A3B-HyperQwen](https://huggingface.co/syvai/Qwen4-35B-A3B-HyperQwen) with its vision tower added.
 
@@ -8,7 +8,7 @@ Two serving stacks: `UD-Q6_K_XL` (`qwen4exp_q4_lite`, native ctx 1,048,576, MTP)
 
 | Config | ctx | engine | drafter | prefill t/s | decode t/s | VRAM | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UD-Q6_K_XL | 524288 | Strata | MTP | 5109 | **198.8** | 21920 MiB | `--kv int8`, `--kv-resident 16384`, `--prefill 4096`, `--vram-reserve-mib 2176`, CPU vision encoder |
+| UD-Q6_K_XL | 524288 | Strata | MTP | 5238 | **189.7** | 21356 MiB | `--kv int8`, `--kv-resident 16384`, `--prefill 4096`, `--vram-reserve-mib 2176`, CPU vision encoder |
 | Qwen4-35B-A3B-HyperQwen | 262144 | vLLM | MTP | 6163 | **314.7** | 22170 MiB | `MODE=mtp`, `HOST_KV=3`, `MML=262144`, `KVM=650000000`, fp8 KV, `LOW_RAM=1`; prefix caching; vision tower CPU-offloaded (`--cpu-offload-gb 1 --cpu-offload-params visual`) |
 
 ## Configs
@@ -77,7 +77,7 @@ Shard 1 (`-00001-of-00002.gguf`) is used only by the vision block and is not sub
 
 | Config | ctx | engine | drafter | prompt | prefill t/s | decode t/s | VRAM |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UD-Q6_K_XL | 524288 | Strata | MTP | ~60K | 4952 | **166.2** | 21920 MiB |
-| UD-Q6_K_XL | 524288 | Strata | MTP | ~120K | 4658 | **163.0** | 21920 MiB |
+| UD-Q6_K_XL | 524288 | Strata | MTP | ~60K | 5074 | **185.8** | 21356 MiB |
+| UD-Q6_K_XL | 524288 | Strata | MTP | ~120K | 4674 | **170.3** | 21356 MiB |
 | Qwen4-35B-A3B-HyperQwen | 262144 | vLLM | MTP | ~60K | 6509 | **318.0** | 22202 MiB |
 | Qwen4-35B-A3B-HyperQwen | 262144 | vLLM | MTP | ~120K | 5960 | **395.3** | 22270 MiB |
