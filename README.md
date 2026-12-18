@@ -20,7 +20,7 @@ Timings are read from the `llama-server` response `timings` (or its request log)
 
 ## Contents
 
-- [methodology.md](methodology.md) - measurement methods, memory measurement, VRAM headroom, caveats
+- [methodology.md](methodology.md) - measurement methods, concurrency and cache reuse, memory measurement, VRAM headroom, caveats
 - [test-prompts.md](test-prompts.md) - the prompt texts used for timing runs (a ~10k opencode session-context prompt; ~60K and ~120K long-context refactor prompts)
 - [rig1-3060.md](rig1-3060.md) - Rig 1 hardware and engines
 - [rig2-3090.md](rig2-3090.md) - Rig 2 hardware and engines

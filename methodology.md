@@ -20,6 +20,16 @@ Strata serves no raw `/v1/completions` route and ignores `cache_prompt` and `ign
 - Every cache/ctx config gets a large-prompt stability check before its decode number is recorded (catches the slot-sizing OOM trap).
 - ALWAYS capture BOTH prefill and decode in every server test.
 
+## Concurrency and cache reuse
+
+One cache-on run measures both, since caching is the real-world setup. Use the served config with prompt/prefix caching on. Use the `/v1/chat/completions` route with `stream: true`, `max_tokens: 512`, and `temperature: 0` only; leave the rest of sampling at the served/config value. Warm up with a tiny `Reply with OK.` request (`max_tokens: 16`) and discard it. Prompt A is the ~10k opencode session prompt. Prompt B is the same text preceded by a short distinct fixer instruction prefix (~10.5k tokens), so B starts with a different token prefix and is cold even with caching on.
+
+1. Send A and B 50 ms apart, wait for both, and record wall/TTFT and timings for each. Confirm both are cold from the cache counters (`cache_n` 0 on Strata/Basalt; no prefix-cache hits on HyperQwen). This shows concurrency: serialized single-slot engines make the second request wait for the whole first decode, so second TTFT is about first wall plus the second request's own prefill (plus the 50 ms stagger); overlapped/batched engines show second TTFT well before the first request's wall.
+2. Wait 3 s, then resend an identical A request (same messages - any prefix change is a miss). Compare cold A/B with the resend: a cached resend reports `cache_n` near `prompt_n` (Strata/Basalt `timings`) or `prefix_cache_hits_total` near the prompt token count (HyperQwen `/metrics`), with prefill time dropping to tens of ms and TTFT to ~0.1 s.
+3. Record client wall and TTFT for every request; prefill ms/t/s, decode t/s, `cache_n` / `prompt_n` / `predicted_n` and draft counts from the response `timings` (Strata, Basalt, llama-server). HyperQwen has no per-request timings: take `/metrics` snapshots before and after, diff `prompt_tokens_total`, `generation_tokens_total`, `request_prefill_time_seconds_sum`, `request_decode_time_seconds_sum`, `prefix_cache_queries_total` and `prefix_cache_hits_total`; decode t/s is delta `generation_tokens_total` / delta `request_decode_time_seconds_sum`, and client wall minus TTFT gives a second check. Cold pair prefill/decode metric deltas cover both requests together; do not attribute them to one request.
+
+An optional solo-A baseline, if wanted, must run on a fresh server before this sequence: a completed A becomes a cache hit. Cache does not make requests parallel: on a single-slot engine B is still queued behind A, and B is cold because its prefix differs. Run one engine at a time, stop it and confirm the GPU is idle between engines; on Rig 2 run at the full power limit.
+
 ## Memory measurement
 
 Every `VRAM used` figure is the model's **per-process** GPU allocation, never the whole-GPU total. Read it from the compute-apps query, taking the serving process's row:
