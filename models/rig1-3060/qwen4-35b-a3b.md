@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B (Rig 1) - recommended configs
 
-Updated: 2026-12-16 · [methodology](../../methodology.md)
+Updated: 2026-12-18 · [methodology](../../methodology.md)
 
 `UD-Q4_K_XL` (`qwen4exp_q4_lite`, native ctx 1,048,576, MTP). Model card: [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) (`UD-Q4_K_XL`, 2 shards). The PLE table is served from the same repo's `engram/` folder, `Qwen4-35B-A3B-engram-Q8_0.gguf` (21,760,487,616 B, locked in host RAM at 20.3 GiB); a table-only GGUF needs no other change - the row format is read from the file.
 
@@ -11,6 +11,7 @@ Updated: 2026-12-16 · [methodology](../../methodology.md)
 | UD-Q4_K_XL | 524288 | Strata | MTP | 2328 | **87.3** | ~11.1 GiB | `--kv int8`, `--kv-resident 16384`, `--prefill 4096`, CPU vision encoder |
 | UD-Q6_K_XL | 524288 | Strata | MTP | 2140 | **78.0** | ~11.1 GiB | same flags as UD-Q4_K_XL; slower, Q6_K expert rows |
 | UD-Q6_K_XL | 524288 | Speedy | MTP v1.1 | 2110 | **66.1** | ~11.5 GiB | same pack, `--prefill auto:8192`, MTP + draft vocab; route prior off (accuracy over speed) |
+| UD-Q6_K_XL | 524288 | Basalt | DFlash2 | 3260 | **86.3** | ~11.1 GiB | single `.basalt` pack, `kv int8`, `kv-resident 20480`, CPU vision encoder |
 
 ## Configs
 
@@ -86,6 +87,36 @@ Same pack and weights as the Strata Q6 config, served by Speedy (one `strata` bi
 
 Entry env: `STRATA_KEEP_EMPTY_TURNS=1`, `STRATA_UPDATE_CHECK=0`. The MTP head (`qwen4-1207-ft`, drafter v1.1) is a HF download (`DevDock-AI/Qwen4-35B-A3B-Speedy-MTP`, rev `e4644e45`): `dense.bin`, `experts.bin`, `draft-vocab-q4-tok-latin.bin`, `dense.txt`, `experts.txt`.
 
+### UD-Q6_K_XL - Basalt, 524288
+
+Single `.basalt` pack served by Basalt's `serve/server.py` with `--engine-bin <engine>/basalt`:
+
+    {
+      "version": 2,
+      "models": [
+        {
+          "model": "<models>/Qwen4-35B-A3B-UD-Q6_K_XL.basalt",
+          "alias": "qwen4-35b-a3b-ud-q6_k_xl-basalt",
+          "kv": "int8",
+          "kv-resident": 20480,
+          "max-context": 524288,
+          "ple-io": "ram",
+          "drafter": "dflash2",
+          "spec": 8,
+          "vram-reserve-mib": 512,
+          "reasoning-effort": "high",
+          "answer-room": 0,
+          "vision": "cpu"
+        }
+      ],
+      "server": {
+        "allowed-host": "<host>",
+        "totals-file": "none"
+      }
+    }
+
+Timing rows add `"prompt-cache": 0` to the model entry. The pack carries the PLE table; no separate PLE or vision files are used.
+
 ## Long-context refactor benchmark
 
 | Config | ctx | engine | drafter | prompt | prefill t/s | decode t/s | VRAM |
@@ -96,3 +127,5 @@ Entry env: `STRATA_KEEP_EMPTY_TURNS=1`, `STRATA_UPDATE_CHECK=0`. The MTP head (`
 | UD-Q6_K_XL | 524288 | Strata | MTP | ~120K | 1889 | **72.9** | ~11.1 GiB |
 | UD-Q6_K_XL | 524288 | Speedy | MTP v1.1 | ~60K | 2249 | **60.9** | ~11.5 GiB |
 | UD-Q6_K_XL | 524288 | Speedy | MTP v1.1 | ~120K | 2148 | **59.1** | ~11.5 GiB |
+| UD-Q6_K_XL | 524288 | Basalt | DFlash2 | ~60K | 3118 | **69.7** | ~11.1 GiB |
+| UD-Q6_K_XL | 524288 | Basalt | DFlash2 | ~120K | 3009 | **67.3** | ~11.1 GiB |

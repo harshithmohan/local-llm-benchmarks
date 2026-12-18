@@ -4,9 +4,9 @@ Rigs: [rig1-3060.md](rig1-3060.md), [rig2-3090.md](rig2-3090.md). Unless a page 
 
 ## Inference engines
 
-Engines measured here: llama.cpp upstream, its ik-llama.cpp and moe-cache forks, vLLM, Strata and its Speedy fork. Each has its own flag vocabulary and API surface, so engine labels are per-row and results are not interchangeable across engines.
+Engines measured here: llama.cpp upstream, its ik-llama.cpp and moe-cache forks, vLLM, Strata and its Speedy fork, and Basalt. Each has its own flag vocabulary and API surface, so engine labels are per-row and results are not interchangeable across engines.
 
-Strata serves no raw `/v1/completions` route and ignores `cache_prompt` and `ignore_eos`, so it cannot take the request protocol below as written. Its rows are measured through `/v1/chat/completions` - a chat template is always applied - with `--prompt-cache 0` in the engine args, and a pass counts only when `cache_n` is 0 and `predicted_n` reaches the requested window.
+Strata serves no raw `/v1/completions` route and ignores `cache_prompt` and `ignore_eos`, so it cannot take the request protocol below as written. Its rows are measured through `/v1/chat/completions` - a chat template is always applied - with `--prompt-cache 0` in the engine args, and a pass counts only when `cache_n` is 0 and `predicted_n` reaches the requested window. Basalt rows are measured through `/v1/chat/completions` with a chat template and `"prompt-cache": 0` in the model entry; a pass counts only when `cache_n` is 0 and `predicted_n` reaches the requested window.
 
 ## Measurement methods
 
