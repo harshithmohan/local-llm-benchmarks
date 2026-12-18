@@ -1,8 +1,8 @@
 # Qwen3.8-Flash-Next (Rig 1) - recommended configs
 
-Updated: 2026-12-16 · [methodology](../../methodology.md)
+Updated: 2026-12-18 · [methodology](../../methodology.md)
 
-Strata with the tuned MTP drafter is the recommended build for the served UD-IQ4_XS; Speedy with the same tuned MTP drafter serves the same 4-bit UD-IQ4_XS weights, measured as a slower alternative.
+Strata with the tuned MTP drafter is the recommended build for the served UD-IQ4_XS.
 
 `Qwen3.8-Flash-Next` (`qwen4exp`, native ctx 262144). The served `UD-IQ4_XS` quant is the 4-shard `main` build; the tuned MTP head is the `rt-tuned` drafter.
 
@@ -10,8 +10,7 @@ Strata with the tuned MTP drafter is the recommended build for the served UD-IQ4
 
 | Config | ctx | engine | drafter | prefill t/s | decode t/s | VRAM | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UD-IQ4_XS | 262144 | Strata | MTP | 1340 | **52.7** | 11117 MiB | `--kv int8`, tuned `rt-tuned` drafter, CPU vision encoder |
-| UD-IQ4_XS | 262144 | Speedy | MTP | 1023 | **48.1** | 11337 MiB | `--kv int8`, tuned `rt-tuned` drafter, CPU vision encoder, `--kv-resident 20480` |
+| UD-IQ4_XS | 262144 | Strata | MTP | 1329 | **55.1** | 11076 MiB | `--kv int8`, tuned `rt-tuned` drafter, CPU vision encoder |
 
 ## Configs
 
@@ -42,46 +41,9 @@ Strata with the tuned MTP drafter is the recommended build for the served UD-IQ4
 
 Entry env: `STRATA_KEEP_EMPTY_TURNS=1`. Config JSON `env`: `STRATA_PREFILL_LEND_PCT=95`, `STRATA_EXPDEC=1`, `STRATA_QSA_SPLIT_ATTN=1`, `STRATA_ROUTE_PRIOR=1.5`, `STRATA_PF_SMALL=0`.
 
-### UD-IQ4_XS - Speedy pack engine, 262144
-
-    {
-      "exe": "<speedy>/strata",
-      "args": ["--pack", "<pack>/unsloth-ud-iq4_xs",
-               "--native", "<models>/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf",
-               "--expert-profile", "<speedy>/data/expert-profile.bin", "--expert-cache", "auto",
-               "--prefill", "auto", "--spec", "4", "--spec-min-p", "0.5",
-               "--mtp", "<mtp>/rt-tuned",
-               "--max-context", "262144", "--kv", "int8",
-               "--kv-resident", "20480", "--vram-reserve-mib", "700",
-               "--conversation-cache-mib", "8192", "--adapt-async", "1",
-               "--adapt-swaps", "80", "--pool-affinity", "measure",
-               "--resident-budget-gib", "80", "--vision"],
-      "cwd": "<speedy>",
-      "tokenizer": "<pack>/unsloth-ud-iq4_xs/tokenizer",
-      "model_name": "qwen3.8-flash-next-ud-iq4_xs",
-      "drafting": "mtp",
-      "answer_room": false,
-      "fit_max_tokens": true,
-      "repeat_stop_tokens": 0,
-      "reasoning_effort": "high",
-      "reasoning_effort_floor": "off",
-      "reasoning_budget_tokens": 0,
-      "reasoning_close_retry": false,
-      "vision": {"exe": "<speedy>/strata-vision",
-                 "mmproj": "<models>/mmproj-Qwen3.8-Flash-Next-BF16.gguf",
-                 "model": "<models>/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf",
-                 "gpu": false, "max_tokens": 4096, "min_tokens": 1024, "threads": 8},
-      "sampling": {"temperature": 1.0, "top_p": 0.95, "top_k": 20,
-                   "min_p": 0.0, "presence_penalty": 0.0, "repetition_penalty": 1.0}
-    }
-
-Entry env: `STRATA_KEEP_EMPTY_TURNS=1`. Config JSON `env`: `STRATA_ROUTE_TAIL_SKIP=0`, `STRATA_PREFILL_CPU_SHARE=0`, `STRATA_PIN_BY_NEED=1`, `STRATA_EXPDEC=1`, `STRATA_EXCHANGE_ROTATE=1`, `STRATA_ATTN_DAILY=1`, `STRATA_VERIFY_DEFER_CPU=1`, `STRATA_VERIFY_DEFER_CPU_BELOW=0.1`, `STRATA_PROMPT_ATTN_IMMA=1`, `STRATA_KV_PREFETCH=1`, `STRATA_PF_GROUP_SCRATCH=1`, `STRATA_PF_HC_REGION=1`, `STRATA_HC_Q8=1`, `STRATA_SELECT_TWO_PASS=1`, `STRATA_PREFILL_ROUTED_STREAM=1`.
-
 ## Long-context refactor benchmark
 
 | Config | ctx | engine | drafter | prompt | prefill t/s | decode t/s | VRAM |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UD-IQ4_XS | 262144 | Strata | MTP | ~60K | 1292 | **57.3** | 11117 MiB |
-| UD-IQ4_XS | 262144 | Speedy | MTP | ~60K | 1133 | **50.5** | 11337 MiB |
-| UD-IQ4_XS | 262144 | Strata | MTP | ~120K | 1233 | **56.2** | 11117 MiB |
-| UD-IQ4_XS | 262144 | Speedy | MTP | ~120K | 1124 | **52.9** | 11337 MiB |
+| UD-IQ4_XS | 262144 | Strata | MTP | ~60K | 1287 | **51.2** | 11076 MiB |
+| UD-IQ4_XS | 262144 | Strata | MTP | ~120K | 1230 | **53.8** | 11076 MiB |

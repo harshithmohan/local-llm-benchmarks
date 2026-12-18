@@ -1,6 +1,6 @@
 # local-llm-benchmarks
 
-Benchmark reports for running local LLMs on two consumer GPUs, using three builds of [llama.cpp](https://github.com/ggml-org/llama.cpp): upstream llama.cpp, [ik-llama.cpp](https://github.com/ikawrakow/ik_llama.cpp), and the [moe-cache fork](https://github.com/GenerelSchwerz/llama.cpp) (branch `moe-cache`). Rig 2 also runs Qwen3.8-27B, Swift-1.5-Qwen3.8-27B and Qwen4-35B-A3B on a [vLLM](https://github.com/syv-ai/HyperQwen) container stack and Qwen4-35B-A3B on [Strata](https://github.com/Niko1221/Strata); Rig 1 runs Qwen3.8-Flash-Next and Qwen4-35B-A3B on Strata and its tuned [Speedy](https://github.com/DevDock-AI/Speedy) fork, and Qwen4-35B-A3B on [Basalt](https://github.com/dunkman/Basalt-Ampere).
+Benchmark reports for running local LLMs on two consumer GPUs, using three builds of [llama.cpp](https://github.com/ggml-org/llama.cpp): upstream llama.cpp, [ik-llama.cpp](https://github.com/ikawrakow/ik_llama.cpp), and the [moe-cache fork](https://github.com/GenerelSchwerz/llama.cpp) (branch `moe-cache`). Rig 2 also runs Qwen3.8-27B, Swift-1.5-Qwen3.8-27B and Qwen4-35B-A3B on a [vLLM](https://github.com/syv-ai/HyperQwen) container stack and Qwen4-35B-A3B on [Strata](https://github.com/Niko1221/Strata); Rig 1 runs Qwen3.8-Flash-Next and Qwen4-35B-A3B on Strata, and Qwen4-35B-A3B on [Basalt](https://github.com/dunkman/Basalt-Ampere).
 
 ## Rigs
 
@@ -14,10 +14,9 @@ Rig 1 was first benchmarked 2026-09-10; the engines used on each rig are listed 
 - **llama.cpp** - [upstream](https://github.com/ggml-org/llama.cpp), its performance fork [ik-llama.cpp](https://github.com/ikawrakow/ik_llama.cpp) and the [moe-cache fork](https://github.com/GenerelSchwerz/llama.cpp) (branch `moe-cache`). Both rigs.
 - **vLLM** - the [syv-ai/HyperQwen](https://github.com/syv-ai/HyperQwen) container stack, for the Qwen3.8-27B W4A16, Swift-1.5-INT4 and Qwen4-35B-A3B HyperQwen quants. Rig 2.
 - **Strata** - [Niko1221/Strata](https://github.com/Niko1221/Strata), for Qwen3.8-Flash-Next and Qwen4-35B-A3B. Both rigs. Not a `llama-server` build: its rows go through Strata's own `/v1/chat/completions` route with a chat template applied, so they are not directly comparable with the llama.cpp rows.
-- **Speedy** - [DevDock-AI/Speedy](https://github.com/DevDock-AI/Speedy), the tuned Strata fork with the same pack/API surface. Rig 1.
 - **Basalt** - [dunkman/Basalt-Ampere](https://github.com/dunkman/Basalt-Ampere), a `.basalt` pack engine for Qwen4-35B-A3B. Rig 1.
 
-Timings are read from the `llama-server` response `timings` (or its request log), from the same `timings` fields on Strata, Speedy and Basalt, and from vLLM's Prometheus metrics on vLLM. `llama-bench` is not used.
+Timings are read from the `llama-server` response `timings` (or its request log), from the same `timings` fields on Strata and Basalt, and from vLLM's Prometheus metrics on vLLM. `llama-bench` is not used.
 
 ## Contents
 
@@ -38,10 +37,8 @@ Headline tables list only usable configs (full context, no rejected/OOM setups);
 
 | Model | Quant | Engine | ctx | Prefill t/s | Decode t/s |
 | --- | --- | --- | --- | --- | --- |
-| Qwen3.8-Flash-Next | UD-IQ4_XS + MTP | Strata | 262144 | 1320 | **55.6** |
-| Qwen4-35B-A3B | UD-Q4_K_XL + MTP, Q8_0 PLE | Strata | 524288 | 2280 | **90.1** |
-| Qwen4-35B-A3B | UD-Q6_K_XL + MTP, Q8_0 PLE | Strata | 524288 | 2089 | **77.2** |
-| Qwen4-35B-A3B | UD-Q6_K_XL + MTP, Q8_0 PLE | Speedy | 524288 | 2110 | **66.1** |
+| Qwen3.8-Flash-Next | UD-IQ4_XS + MTP | Strata | 262144 | 1329 | **55.1** |
+| Qwen4-35B-A3B | UD-Q6_K_XL + MTP, Q8_0 PLE | Strata | 524288 | 2131 | **75.8** |
 | Qwen4-35B-A3B | UD-Q6_K_XL + DFlash2 | Basalt | 524288 | 3260 | **86.3** |
 | Gemma4-26B-A4B | Q4_K_M | moe-cache fork | 32768 | 1268 | **78.6** |
 
@@ -84,7 +81,6 @@ External repositories referenced on these pages.
 - [GenerelSchwerz/llama.cpp](https://github.com/GenerelSchwerz/llama.cpp) - moe-cache fork (dynamic CUDA expert cache), branch `moe-cache`
 - [ikawrakow/ik_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp) - ik-llama.cpp performance fork
 - [Niko1221/Strata](https://github.com/Niko1221/Strata) - pack-based Qwen3.8-Flash-Next / Qwen4 engine with its own API server (Rig 1, Rig 2)
-- [DevDock-AI/Speedy](https://github.com/DevDock-AI/Speedy) - tuned Strata fork with MTP and production defaults (Rig 1)
 - [dunkman/Basalt-Ampere](https://github.com/dunkman/Basalt-Ampere) - single-file `.basalt` pack engine with DFlash2 drafting (Rig 1)
 - [syv-ai/HyperQwen](https://github.com/syv-ai/HyperQwen) - vLLM container stack (Rig 2 Qwen3.8-27B W4A16, Swift-1.5-INT4 and Qwen4-35B-A3B)
 - [da3dsoul/Qwen3.8-vLLM-KVarN-MTP-Arc-Experiments](https://github.com/da3dsoul/Qwen3.8-vLLM-KVarN-MTP-Arc-Experiments) - source of the long-context refactor prompt

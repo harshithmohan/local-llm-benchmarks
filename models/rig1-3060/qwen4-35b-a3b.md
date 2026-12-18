@@ -2,34 +2,32 @@
 
 Updated: 2026-12-18 · [methodology](../../methodology.md)
 
-`UD-Q4_K_XL` (`qwen4exp_q4_lite`, native ctx 1,048,576, MTP). Model card: [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) (`UD-Q4_K_XL`, 2 shards). The PLE table is served from the same repo's `engram/` folder, `Qwen4-35B-A3B-engram-Q8_0.gguf` (21,760,487,616 B, locked in host RAM at 20.3 GiB); a table-only GGUF needs no other change - the row format is read from the file.
+`UD-Q6_K_XL` (`qwen4exp_q4_lite`, native ctx 1,048,576, MTP). Model card: [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) (`UD-Q6_K_XL`, 2 shards). The PLE table is served from the same repo's `engram/` folder, `Qwen4-35B-A3B-engram-Q8_0.gguf` (21,760,487,616 B, locked in host RAM at 20.3 GiB); a table-only GGUF needs no other change - the row format is read from the file.
 
 ## Recommended configs
 
 | Config | ctx | engine | drafter | prefill t/s | decode t/s | VRAM | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UD-Q4_K_XL | 524288 | Strata | MTP | 2328 | **87.3** | ~11.1 GiB | `--kv int8`, `--kv-resident 16384`, `--prefill 4096`, CPU vision encoder |
-| UD-Q6_K_XL | 524288 | Strata | MTP | 2140 | **78.0** | ~11.1 GiB | same flags as UD-Q4_K_XL; slower, Q6_K expert rows |
-| UD-Q6_K_XL | 524288 | Speedy | MTP v1.1 | 2110 | **66.1** | ~11.5 GiB | same pack, `--prefill auto:8192`, MTP + draft vocab; route prior off (accuracy over speed) |
+| UD-Q6_K_XL | 524288 | Strata | MTP | 2131 | **75.8** | 11294 MiB | `--kv int8`, `--kv-resident 16384`, `--prefill 4096`, CPU vision encoder |
 | UD-Q6_K_XL | 524288 | Basalt | DFlash2 | 3260 | **86.3** | ~11.1 GiB | single `.basalt` pack, `kv int8`, `kv-resident 20480`, CPU vision encoder |
 
 ## Configs
 
-### UD-Q4_K_XL - Strata `q4_lite` shape engine, 524288
+### UD-Q6_K_XL - Strata `q4_lite` shape engine, 524288
 
     {
       "exe": "<engine>/strata",
-      "args": ["--pack", "<pack>/qwen4-35b-a3b-ud-q4_k_xl",
-               "--native", "<models>/Qwen4-35B-A3B-UD-Q4_K_XL-trunk40.gguf",
-               "--native-dense-gguf", "<models>/Qwen4-35B-A3B-UD-Q4_K_XL-trunk40.gguf",
-               "--ple-gguf", "<models>/Qwen4-35B-A3B-engram-Q8_0.gguf",
+      "args": ["--pack", "<pack>/qwen4-35b-a3b-ud-q6_k_xl",
+               "--native", "<models>/Qwen4-35B-A3B-UD-Q6_K_XL-trunk40.gguf",
+               "--native-dense-gguf", "<models>/Qwen4-35B-A3B-UD-Q6_K_XL-trunk40.gguf",
+               "--ple-gguf", "<models>/Qwen4-35B-A3B-engram-Q8_0.gguf_file",
                "--expert-profile", "<data>/models/qwen4-35b-a3b/expert-profile-40x256.bin",
                "--expert-cache", "auto", "--prefill", "4096", "--vram-reserve-mib", "512",
                "--kv", "int8", "--spec", "2",
                "--max-context", "524288", "--kv-resident", "16384", "--vision"],
       "cwd": "<engine>",
-      "tokenizer": "<pack>/qwen4-35b-a3b-ud-q4_k_xl/tokenizer",
-      "model_name": "qwen4-35b-a3b-ud-q4_k_xl",
+      "tokenizer": "<pack>/qwen4-35b-a3b-ud-q6_k_xl/tokenizer",
+      "model_name": "qwen4-35b-a3b-ud-q6_k_xl",
       "arch": "qwen4exp_q4_lite",
       "effort": "high",
       "thinking": "on",
@@ -39,7 +37,7 @@ Updated: 2026-12-18 · [methodology](../../methodology.md)
       "qwen4_mtp_spec": 3,
       "vision": {"exe": "<engine>/strata-vision",
                  "mmproj": "<models>/mmproj-Qwen4-35B-A3B-BF16.gguf",
-                 "model": "<models>/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+                 "model": "<models>/Qwen4-35B-A3B-UD-Q6_K_XL-00001-of-00002.gguf",
                  "gpu": false, "max_tokens": 4096, "min_tokens": 1024, "threads": 8},
       "answer_room": false,
       "sampling": {"temperature": 1.0, "top_p": 0.95, "top_k": 20,
@@ -49,43 +47,7 @@ Updated: 2026-12-18 · [methodology](../../methodology.md)
 
 Entry env: `STRATA_KEEP_EMPTY_TURNS=1`. `<engine>` is the shape engine's `current` dir (`components/shapes/q4_lite/engine/current`), `<mtp>`, `<pack>` and `<models>` as in the other Strata pages, and `<data>` is the engine's data folder (the one holding `packs/` and `mtp/`; Qwen4's expert profile lives in its `models/<tag>/`). `qwen4_mtp` / `qwen4_mtp_mode` / `qwen4_mtp_spec` are the Qwen4 sidecar keys the serve layer turns into `--mtp` + `--spec`; `drafting` stays `off` because the MTP path is driven by them. `effort` is the request-side default (`xhigh`/`high`/`low`/`off` per request).
 
-`UD-Q6_K_XL` is the same config with `qwen4-35b-a3b-ud-q6_k_xl` in the pack/native/model_name paths and its own `trunk40`; the long-context rows below are its measured numbers.
-
-### UD-Q6_K_XL - Speedy, 524288
-
-Same pack and weights as the Strata Q6 config, served by Speedy (one `strata` binary for every model family) through its `serve/server.py`. The config sets no `STRATA_ROUTE_PRIOR`, so the Qwen4 route prior is **off** — accuracy over speed, upstream #64. `STRATA_ROUTE_PRIOR=1.5` trades some accuracy for a faster decode:
-
-    {
-      "exe": "<engine>/strata",
-      "args": ["--pack", "<pack>/qwen4-35b-a3b-ud-q6_k_xl",
-               "--native", "<models>/Qwen4-35B-A3B-UD-Q6_K_XL-trunk40.gguf",
-               "--native-dense-gguf", "<models>/Qwen4-35B-A3B-UD-Q6_K_XL-trunk40.gguf",
-               "--ple-gguf", "<models>/Qwen4-35B-A3B-engram-Q8_0.gguf_file",
-               "--expert-profile", "<data>/models/qwen4-35b-a3b/expert-profile-40x256.bin",
-               "--expert-cache", "auto", "--prefill", "auto:8192", "--vram-reserve-mib", "512",
-               "--kv", "int8", "--spec", "2",
-               "--max-context", "524288", "--kv-resident", "16384", "--vision",
-               "--mtp", "<mtp>/qwen4-1207-ft",
-               "--mtp-draft-vocab", "<mtp>/qwen4-1207-ft/draft-vocab-q4-tok-latin.bin"],
-      "cwd": "<engine>",
-      "tokenizer": "<pack>/qwen4-35b-a3b-ud-q6_k_xl/tokenizer",
-      "model_name": "qwen4-35b-a3b-ud-q6_k_xl",
-      "arch": "qwen4exp_q4_lite",
-      "effort": "high",
-      "thinking": "on",
-      "drafting": "mtp",
-      "vision": {"exe": "<engine>/strata-vision-qwen4",
-                 "mmproj": "<models>/mmproj-Qwen4-35B-A3B-BF16.gguf",
-                 "model": "<models>/Qwen4-35B-A3B-UD-Q6_K_XL-00001-of-00002.gguf",
-                 "gpu": false, "max_tokens": 4096, "min_tokens": 1024, "threads": 8},
-      "answer_room": false,
-      "sampling": {"temperature": 1.0, "top_p": 0.95, "top_k": 20,
-                   "min_p": 0.0, "presence_penalty": 0.0, "repetition_penalty": 1.0},
-      "env": {"CUDA_DEVICE_ORDER": "PCI_BUS_ID", "STRATA_NO_ARENA_THP": "1",
-              "STRATA_PF_FUSED": "1", "STRATA_PF_FUSED_KQD": "1"}
-    }
-
-Entry env: `STRATA_KEEP_EMPTY_TURNS=1`, `STRATA_UPDATE_CHECK=0`. The MTP head (`qwen4-1207-ft`, drafter v1.1) is a HF download (`DevDock-AI/Qwen4-35B-A3B-Speedy-MTP`, rev `e4644e45`): `dense.bin`, `experts.bin`, `draft-vocab-q4-tok-latin.bin`, `dense.txt`, `experts.txt`.
+The long-context rows below are measured with this config.
 
 ### UD-Q6_K_XL - Basalt, 524288
 
@@ -121,11 +83,7 @@ Timing rows add `"prompt-cache": 0` to the model entry. The pack carries the PLE
 
 | Config | ctx | engine | drafter | prompt | prefill t/s | decode t/s | VRAM |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| UD-Q4_K_XL | 524288 | Strata | MTP | ~60K | 2169 | **94.2** | ~11.1 GiB |
-| UD-Q4_K_XL | 524288 | Strata | MTP | ~120K | 2036 | **89.5** | ~11.1 GiB |
-| UD-Q6_K_XL | 524288 | Strata | MTP | ~60K | 2002 | **74.8** | ~11.1 GiB |
-| UD-Q6_K_XL | 524288 | Strata | MTP | ~120K | 1889 | **72.9** | ~11.1 GiB |
-| UD-Q6_K_XL | 524288 | Speedy | MTP v1.1 | ~60K | 2249 | **60.9** | ~11.5 GiB |
-| UD-Q6_K_XL | 524288 | Speedy | MTP v1.1 | ~120K | 2148 | **59.1** | ~11.5 GiB |
+| UD-Q6_K_XL | 524288 | Strata | MTP | ~60K | 2000 | **77.5** | 11294 MiB |
+| UD-Q6_K_XL | 524288 | Strata | MTP | ~120K | 1892 | **72.3** | 11294 MiB |
 | UD-Q6_K_XL | 524288 | Basalt | DFlash2 | ~60K | 3118 | **69.7** | ~11.1 GiB |
 | UD-Q6_K_XL | 524288 | Basalt | DFlash2 | ~120K | 3009 | **67.3** | ~11.1 GiB |
