@@ -15,7 +15,7 @@ Rig 1 was first benchmarked 2026-09-10; the engines used on each rig are listed 
 - **vLLM** - the [syv-ai/HyperQwen](https://github.com/syv-ai/HyperQwen) container stack, for the Qwen3.8-27B W4A16, Swift-1.5-INT4 and Qwen4-35B-A3B HyperQwen quants. Rig 2.
 - **Strata** - [Niko1221/Strata](https://github.com/Niko1221/Strata), for Qwen3.8-Flash-Next and Qwen4-35B-A3B. Both rigs. Not a `llama-server` build: its rows go through Strata's own `/v1/chat/completions` route with a chat template applied, so they are not directly comparable with the llama.cpp rows.
 - **Basalt** - [dunkman/Basalt-Ampere](https://github.com/dunkman/Basalt-Ampere), a `.basalt` pack engine for Qwen4-35B-A3B. Rig 1.
-- **glimmer-turbo** - [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo), a llama.cpp fork for Muse Glimmer 1.5 30B with DFlash2 drafting. Rig 2.
+- **glimmer-turbo** - [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo), a llama.cpp fork for Muse Glimmer 1.5 with DFlash2 drafting. Rig 2.
 
 Timings are read from the `llama-server` response `timings` (or its request log), from the same `timings` fields on Strata and Basalt, and from vLLM's Prometheus metrics on vLLM. `llama-bench` is not used.
 
@@ -57,7 +57,7 @@ Headline tables list only usable configs (full context, no rejected/OOM setups);
 | Swift-1.5-Qwen3.8-27B | Swift-1.5-INT4-fast | vLLM | 262144 | 2461 | **108.3** |
 | Qwen4-35B-A3B | UD-Q6_K_XL + MTP, Q8_0 PLE | Strata | 524288 | 5109 | **198.8** |
 | Qwen4-35B-A3B | Qwen4-35B-A3B-HyperQwen | vLLM | 262144 | 6163 | **314.7** |
-| Muse-Glimmer-1.5-30B | INT4 Q4_K + DFlash2 | glimmer-turbo | 262144 | 1982 | **148.9** |
+| Muse-Glimmer-1.5 | Q4_K + DFlash2 | glimmer-turbo | 262144 | 1982 | **148.9** |
 
 All rows here are measured on the 10k opencode session prompt ([test-prompts.md](test-prompts.md)) across the rows as measured. The Strata Qwen4 row runs under the same 22 GB ± 250 MB cap as the rest (`--vram-reserve-mib 2176`; 21,920 MiB peak). The vLLM Qwen4 row runs under the same cap with `KVM=650000000`, fp8 KV and the vision tower offloaded to host RAM (22,270 MiB peak).
 
@@ -84,7 +84,7 @@ External repositories referenced on these pages.
 - [ikawrakow/ik_llama.cpp](https://github.com/ikawrakow/ik_llama.cpp) - ik-llama.cpp performance fork
 - [Niko1221/Strata](https://github.com/Niko1221/Strata) - pack-based Qwen3.8-Flash-Next / Qwen4 engine with its own API server (Rig 1, Rig 2)
 - [dunkman/Basalt-Ampere](https://github.com/dunkman/Basalt-Ampere) - single-file `.basalt` pack engine with DFlash2 drafting (Rig 1)
-- [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) - llama.cpp fork for Muse Glimmer 1.5 30B with DFlash2 drafting (Rig 2)
+- [NevermindNilas/glimmer-turbo](https://github.com/NevermindNilas/glimmer-turbo) - llama.cpp fork for Muse Glimmer 1.5 with DFlash2 drafting (Rig 2)
 - [syv-ai/HyperQwen](https://github.com/syv-ai/HyperQwen) - vLLM container stack (Rig 2 Qwen3.8-27B W4A16, Swift-1.5-INT4 and Qwen4-35B-A3B)
 - [da3dsoul/Qwen3.8-vLLM-KVarN-MTP-Arc-Experiments](https://github.com/da3dsoul/Qwen3.8-vLLM-KVarN-MTP-Arc-Experiments) - source of the long-context refactor prompt
 - [Zagitta/gpu-unlock](https://github.com/Zagitta/gpu-unlock) - GA102/GA103/GA104/GA106 FP/BF16 issue-rate unlock, used on both rigs

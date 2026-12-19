@@ -19,7 +19,7 @@ The **parameter set is the unit**: each card covers one quant of one model, and 
 
 | Model | Quant | Level | Outcome | Stage 0 A / B | Stage 1 A / B | Stage 2 A / B | Total model time (min) | Notes |
 |---|---|---|---|---|---|---|---|---|
-| Muse-Glimmer-1.5-30B | INT4 Q4_K | xhigh | converged: stage 2 | 72.5 / 45 | 96 / 60 | 100 / 100 | 10.0 | [card](scorecards/muse-glimmer-1.5-30b-int4-q4k.md) — fastest convergence; cold stage missed pagination, reconnect and DSL wrapping, round two closed the reconnect window |
+| Muse-Glimmer-1.5 | Q4_K | xhigh | converged: stage 2 | 72.5 / 45 | 96 / 60 | 100 / 100 | 10.0 | [card](scorecards/muse-glimmer-1.5-q4k.md) — fastest convergence; cold stage missed pagination, reconnect and DSL wrapping, round two closed the reconnect window |
 | Qwen3.8-Flash-Next | UD-IQ4_XS | xhigh | not converged (34/37) | 77 / 61.5 | 80 / 56 | 84 / 56 | 43.2 | [card](scorecards/qwen38-flash-next-ud-iq4xs.md) — pagination never requested page two and the reconnect-window arrival survived both repair rounds; A rose 77 → 84 while B ended below its cold stage |
 | Qwen4-35B-A3B | UD-Q4_K_XL | xhigh | not converged (35/37) | 95 / 93 | 96 / 100 | 92 / 100 | 53.9 | [card](scorecards/qwen4-35b-a3b-ud-q4kxl.md) — cold stage one assertion short of green; the reconnect-window merge went half credit in round one and both of its specs red in round two |
 | Swift-1.5 Qwen3.8-27B | INT4 | default | not converged (36/37) | N/G · 43 / 82 | 79 / 59.5 | 96 / 66.5 | 97.3 | [card](scorecards/swift-qwen38-27b-int4.md) — one assertion short on the reconnect window entry; the missing `c#:` colon cost seven tests across the first two stages |

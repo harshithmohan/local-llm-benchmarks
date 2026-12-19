@@ -1,12 +1,12 @@
-# Muse-Glimmer-1.5-30B · INT4 Q4_K — scores
+# Muse-Glimmer-1.5 · Q4_K — scores
 
-Model: `Muse-Glimmer-1.5-30B` (INT4 Q4_K, served as `muse-glimmer-1.5-int4`, glimmer-turbo with DFlash2 drafter and q8_0 KV).
+Model: `Muse-Glimmer-1.5` (Q4_K, served as `muse-glimmer-1.5-int4`, glimmer-turbo with DFlash2 drafter and q8_0 KV).
 
-Parameter set: INT4 Q4_K (`muse-glimmer-1.5-int4`), xhigh reasoning level, 262144 ctx / 32768 out-cap.
+Parameter set: Q4_K (`muse-glimmer-1.5-int4`), xhigh reasoning level, 262144 ctx / 32768 out-cap.
 
 | Quant | Level | Outcome | Final A/B | Total model time (min) | Gates | Notes |
 |---|---|---|---|---|---|---|
-| INT4 Q4_K | xhigh | converged: stage 2 | 100 / 100 | 10.0 | ✅ tscheck · ✅ lint · ✅ build | Fastest convergence recorded; cold stage 72.5 / 45, then the reconnect-window arrival was the last failure closed in round two |
+| Q4_K | xhigh | converged: stage 2 | 100 / 100 | 10.0 | ✅ tscheck · ✅ lint · ✅ build | Fastest convergence recorded; cold stage 72.5 / 45, then the reconnect-window arrival was the last failure closed in round two |
 
 ## Stage 0 — initial run
 - Model time: 6.1 min
