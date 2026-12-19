@@ -71,4 +71,4 @@ Parameter set: IQ3_XXS (`swift-flash-next-iq3xxs-strata`), xhigh reasoning level
 - **The reconnect merge was the only genuinely hard part.** Two rounds and two different failure modes — a dropped racing entry, then a stale entry kept by text equality — closed only once the tail was rebuilt from the snapshot.
 - **A repair round can go backwards.** Stage 1 cost A −3 and B −6 because the merge regressed while the scroll fixes landed; the run needed the second round, not just the first.
 - **B is the static-fidelity score, and it barely moved.** 66 → 60 → 64.5 across three stages: header count (B7), `IconButton` loading (B8), chip tooltips (B6), level union (B9) and query-key ordering (B1) were never named by a reviewer note, so no round was going to earn them.
-- **Fastest of the recorded trajectories per stage.** 88.1 min total against 252.9 for the base Qwen3.8-Flash-Next at the same harness, with the cold stage 43% shorter (64.3 vs 112.8) and one extra round instead of two.
+- **Cost.** 88.1 min total, with the cold stage at 64.3 min and one extra round instead of two.

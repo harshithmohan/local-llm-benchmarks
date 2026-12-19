@@ -53,6 +53,6 @@ Parameter set: no quant (hosted model, `deepseek-v4.1-flash`), high reasoning le
 
 - **The cold stage was already ticket-complete.** A 99 on the first turn, with the single miss being a download URL released before the browser claimed the file.
 - **The unstated behaviours were the whole gap.** Debounce coalescing and the follow release/re-engage accounted for every harness failure at stage 0, and both closed from one note each.
-- **One round converged the run** at 37/37 with A 100 — the fastest trajectory recorded, 19.8 min against 28.4 (Qwen3.6-35B-A3B) and 252.9 (Qwen3.8-Flash-Next).
+- **One round converged the run** at 37/37 with A 100 in 19.8 min.
 - **B is where the headroom is.** It finished at 71 with five polish gaps the note never asked for, so the B side measures what the ticket left unstated rather than what the model failed to do.
 - **Cheap repair.** The review round cost 3.3 min against the initial stage's 16.5 and moved A +1, B +9, harness 33 → 37.
