@@ -57,7 +57,7 @@ Headline tables list only usable configs (full context, no rejected/OOM setups);
 | Swift-1.5-Qwen3.8-27B | Swift-1.5-INT4-fast | vLLM | 262144 | 2461 | **108.3** |
 | Qwen4-35B-A3B | UD-Q6_K_XL + MTP, Q8_0 PLE | Strata | 524288 | 5109 | **198.8** |
 | Qwen4-35B-A3B | Qwen4-35B-A3B-HyperQwen | vLLM | 262144 | 6163 | **314.7** |
-| Muse-Glimmer-1.5 | Q4_K + DFlash2 | glimmer-turbo | 262144 | 1982 | **148.9** |
+| Muse-Glimmer-1.5 | Q4_K + DFlash2 | glimmer-turbo | 524288 | 1986 | **149.0** |
 
 All rows here are measured on the 10k opencode session prompt ([test-prompts.md](test-prompts.md)) across the rows as measured. The Strata Qwen4 row runs under the same 22 GB ± 250 MB cap as the rest (`--vram-reserve-mib 2176`; 21,920 MiB peak). The vLLM Qwen4 row runs under the same cap with `KVM=650000000`, fp8 KV and the vision tower offloaded to host RAM (22,270 MiB peak).
 
