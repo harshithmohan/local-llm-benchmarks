@@ -1340,7 +1340,7 @@ def split_model(value):
     Returns `{"provider","id","variant"}`; `value` is returned as the id when
     it carries no provider, and a `None` value yields all-None.  This is the
     single parser for every role's `-m`, so a cloud id like
-    `opencode-go/muse-spark-1.3-contributor#xhigh` keeps its provider.
+    `opencode-go/muse-ember-1.1#xhigh` keeps its provider.
     """
     if value is None:
         return {"provider": None, "id": None, "variant": None}
