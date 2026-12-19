@@ -1,6 +1,6 @@
-# DeepSeek V4.1 Flash — scores
+# DeepSeek V4.1 Flash 1017 — scores
 
-Model: `DeepSeek V4.1 Flash`.
+Model: `DeepSeek V4.1 Flash 1017`.
 
 | Quant | Level | Outcome | Final A/B | Total model time (min) | Gates | Notes |
 |---|---|---|---|---|---|---|
