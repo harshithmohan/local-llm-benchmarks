@@ -1,8 +1,8 @@
 # Muse-Glimmer-1.5 · Q4_K — scores
 
-Model: `Muse-Glimmer-1.5` (Q4_K, served as `muse-glimmer-1.5-int4`, glimmer-turbo with DFlash2 drafter and q8_0 KV).
+Model: `Muse-Glimmer-1.5` (Q4_K, served as `muse-glimmer-1.5-q4_k`, glimmer-turbo with DFlash2 drafter and q8_0 KV).
 
-Parameter set: Q4_K (`muse-glimmer-1.5-int4`), xhigh reasoning level, 262144 ctx / 32768 out-cap.
+Parameter set: Q4_K (`muse-glimmer-1.5-q4_k`), xhigh reasoning level, 262144 ctx / 32768 out-cap.
 
 | Quant | Level | Outcome | Final A/B | Total model time (min) | Gates | Notes |
 |---|---|---|---|---|---|---|
