@@ -9,7 +9,7 @@ Updated: 2026-12-18 · [methodology](../../methodology.md)
 | Config | ctx | engine | drafter | prefill t/s | decode t/s | VRAM | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | UD-Q6_K_XL | 524288 | Strata | MTP | 2131 | **75.8** | 11294 MiB | `--kv int8`, `--kv-resident 16384`, `--prefill 4096`, CPU vision encoder |
-| UD-Q6_K_XL | 524288 | Basalt | DFlash2 | 3260 | **86.3** | ~11.1 GiB | single `.basalt` pack, `kv int8`, `kv-resident 20480`, CPU vision encoder |
+| UD-Q6_K_XL | 524288 | Basalt | DFlash2 | 3260 | **86.3** | 11360 MiB | single `.basalt` pack, `kv int8`, `kv-resident 20480`, CPU vision encoder |
 
 ## Configs
 
@@ -85,5 +85,5 @@ Timing rows add `"prompt-cache": 0` to the model entry. The pack carries the PLE
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | UD-Q6_K_XL | 524288 | Strata | MTP | ~60K | 2000 | **77.5** | 11294 MiB |
 | UD-Q6_K_XL | 524288 | Strata | MTP | ~120K | 1892 | **72.3** | 11294 MiB |
-| UD-Q6_K_XL | 524288 | Basalt | DFlash2 | ~60K | 3118 | **69.7** | ~11.1 GiB |
-| UD-Q6_K_XL | 524288 | Basalt | DFlash2 | ~120K | 3009 | **67.3** | ~11.1 GiB |
+| UD-Q6_K_XL | 524288 | Basalt | DFlash2 | ~60K | 3118 | **69.7** | 11360 MiB |
+| UD-Q6_K_XL | 524288 | Basalt | DFlash2 | ~120K | 3009 | **67.3** | 11360 MiB |
