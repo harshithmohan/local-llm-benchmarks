@@ -16,7 +16,7 @@ Strata serves no raw `/v1/completions` route and ignores `cache_prompt` and `ign
 - Timings come from the response `timings` object: `prompt_per_second` (prefill), `predicted_per_second` (decode), plus `cache_n` and the MTP draft `draft_n` / `draft_n_accepted`. The server log's `slot print_timing` lines (`prompt eval time` / `eval time`) carry the same numbers when a log read is needed instead. With MTP spec decode, decode moves with draft acceptance from session to session, so compare decode rows only within a session.
 - Run each prompt (see [test-prompts.md](test-prompts.md)) per config and report its prefill/decode. MEASURE ON THE SECOND PASS - the first pass warms the mmap page cache; discard it. Single run; single-run noise is about +-2-4%.
 - **Speed rows use `temperature: 0`.** The 10k/60k/120k timing prompts measure throughput, not output quality, so the request adds exactly one sampling field, `temperature: 0`; reasoning effort and every other sampling parameter remain whatever the server/config is set to. Temperature 0 removes sampling noise but changes speculative-decoding acceptance, so it is a measurement control, not a quality setting.
-- **Quality rows use the recommended sampling.** ShokoLog, Crucible, serving checks and any output-quality comparison run with the model card's served/recommended sampling, or the suite's own pinned sampling. Crucible's `temperature: 0` is its own deterministic capability setting, not this speed protocol.
+- **Quality rows use the recommended sampling.** ShokoLog, serving checks and any output-quality comparison run with the model card's served/recommended sampling, or the suite's own pinned sampling.
 - Every cache/ctx config gets a large-prompt stability check before its decode number is recorded (catches the slot-sizing OOM trap).
 - ALWAYS capture BOTH prefill and decode in every server test.
 
@@ -58,5 +58,3 @@ There is no fixed free-VRAM number that holds across models and configs. How muc
 ## Benchmark suites with their own methodology
 
 The agentic coding benchmark under [benchmarks/shoko-logs/](benchmarks/shoko-logs/) has its own, independent methodology — task, two independent 0–100 scores per stage (ticket conformance vs robustness/reference fidelity, never summed) with the build gates as a precondition, and one trajectory per model per parameter set — documented in [benchmarks/shoko-logs/README.md](benchmarks/shoko-logs/README.md) and separate from the inference-timing methodology above.
-
-The capability benchmark under [benchmarks/crucible/](benchmarks/crucible/) is also independent: [Crucible LLM](https://github.com/MadGoatHaz/crucible-llm) drives a chat route with its own sampling and client-side timing, so its results are not comparable to the model-card timing rows. It is documented in [benchmarks/crucible/README.md](benchmarks/crucible/README.md).

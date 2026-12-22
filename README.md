@@ -28,7 +28,6 @@ Timings are read from the `llama-server` response `timings` (or its request log)
 - [models/rig1-3060/](models/rig1-3060/) - Rig 1 model pages (recommended configs and rows)
 - [models/rig2-3090/](models/rig2-3090/) - Rig 2 model pages (recommended configs and rows)
 - [benchmarks/shoko-logs/](benchmarks/shoko-logs/) - agentic coding benchmark (reproduce the Shoko-WebUI logs-page rewrite — server-side search + infinite-scroll pagination, DSL pass-through, reconnect recovery, cancellation/failure handling — and log download, against a backend API the model must discover itself in a sibling ShokoServer checkout)
-- [benchmarks/crucible/](benchmarks/crucible/) - capability benchmark (Crucible LLM: long-context retrieval, reasoning, structured output)
 
 Each model page carries its current measured rows.
 
@@ -67,13 +66,6 @@ A separate, agentic benchmark under [benchmarks/shoko-logs/](benchmarks/shoko-lo
 
 - Protocol, rubric, and prompts: [benchmarks/shoko-logs/README.md](benchmarks/shoko-logs/README.md)
 - Results: [benchmarks/shoko-logs/scorecard.md](benchmarks/shoko-logs/scorecard.md)
-
-## Crucible (capability)
-
-A separate, suite-level benchmark under [benchmarks/crucible/](benchmarks/crucible/): [Crucible LLM](https://github.com/MadGoatHaz/crucible-llm) points at any OpenAI-compatible `/v1` endpoint and runs a set of capability engines — needle-in-a-haystack retrieval, deterministic reasoning, and structured output. Its numbers are **not comparable** to the timing rows above: it always applies a chat template and sends its own sampling params, so it has its own, independent methodology (see the suite README for the full deviation list).
-
-- Protocol and engines: [benchmarks/crucible/README.md](benchmarks/crucible/README.md)
-- Results: [benchmarks/crucible/scorecard.md](benchmarks/crucible/scorecard.md)
 
 ## References
 
