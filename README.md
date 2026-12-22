@@ -39,7 +39,7 @@ Headline tables list only usable configs (full context, no rejected/OOM setups);
 | --- | --- | --- | --- | --- | --- |
 | Qwen3.8-Flash-Next | UD-IQ4_XS + MTP | Strata | 262144 | 1329 | **55.1** |
 | Qwen4-35B-A3B | UD-Q6_K_XL + MTP, Q8_0 PLE | Strata | 524288 | 2131 | **75.8** |
-| Qwen4-35B-A3B | UD-Q6_K_XL + DFlash2 | Basalt | 524288 | 3260 | **86.3** |
+| Qwen4-35B-A3B | UD-Q6_K_XL + DFlash2 | Basalt | 524288 | 3270 | **76.4** |
 | Gemma4-26B-A4B | Q4_K_M | moe-cache fork | 32768 | 1268 | **78.6** |
 
 All rows here are measured on the 10k opencode session prompt ([test-prompts.md](test-prompts.md)) across the rows as measured. The Gemma4 row is a chat-tuned config - not useful for coding on Rig 1. The UD-IQ4_XS row uses the tuned coding MTP drafter (`rt-tuned`, English draft vocabulary).
