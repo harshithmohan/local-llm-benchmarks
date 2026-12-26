@@ -2,7 +2,7 @@
 
 Updated: 2026-12-26 · [methodology](../../methodology.md)
 
-`UD-Q6_K_XL` (`qwen4exp_q4_lite`, native ctx 1,048,576, MTP). Model card: [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) (`UD-Q6_K_XL`, 2 shards). The PLE table is served from the same repo's `engram/` folder, `Qwen4-35B-A3B-engram-Q8_0.gguf` (21,760,487,616 B, locked in host RAM at 20.3 GiB); a table-only GGUF needs no other change - the row format is read from the file.
+`UD-Q6_K_XL` (`qwen4exp_q4_lite`, native ctx 1,048,576, MTP). Model card: [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) (`UD-Q6_K_XL`, 2 shards). The PLE table is served from the same repo's `engram/` folder, `Qwen4-35B-A3B-engram-Q8_0.gguf` (21,760,487,616 B, locked in host RAM at 20.3 GiB).
 
 ## Recommended configs
 
@@ -77,7 +77,7 @@ Single `.basalt` pack served by Basalt's `serve/server.py` with `--engine-bin <e
       }
     }
 
-Timing rows add `"prompt-cache": 0` to the model entry. The pack carries the PLE table; no separate PLE or vision files are used.
+The pack carries the PLE table; no separate PLE or vision files are used.
 
 ## Long-context refactor benchmark
 
