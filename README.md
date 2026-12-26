@@ -37,8 +37,8 @@ Headline tables list only usable configs (full context, no rejected/OOM setups);
 
 | Model | Quant | Engine | ctx | Prefill t/s | Decode t/s |
 | --- | --- | --- | --- | --- | --- |
-| Qwen3.8-Flash-Next | UD-IQ4_XS + MTP | Strata | 262144 | 1329 | **55.1** |
-| Qwen4-35B-A3B | UD-Q6_K_XL + MTP, Q8_0 PLE | Strata | 524288 | 2131 | **75.8** |
+| Qwen3.8-Flash-Next | UD-IQ4_XS + MTP | Strata | 262144 | 1342 | **52.6** |
+| Qwen4-35B-A3B | UD-Q6_K_XL + MTP, Q8_0 PLE | Strata | 524288 | 2278 | **86.4** |
 | Qwen4-35B-A3B | UD-Q6_K_XL + DFlash2 | Basalt | 524288 | 3270 | **76.4** |
 | Gemma4-26B-A4B | Q4_K_M | moe-cache fork | 32768 | 1268 | **78.6** |
 
